@@ -8,6 +8,7 @@ on:
       - "examples/**"
       - "scripts/fitness-smoke.py"
       - "scripts/jobs-smoke.py"
+      - "scripts/jobs-proxy-smoke.py"
       - "scripts/push-job.py"
       - "scripts/job-intake-mcp.py"
       - "scripts/test_job_bridge.py"
@@ -69,7 +70,7 @@ jobs:
         run: |
           dotnet run --project backend/Hub.csproj --configuration Release --no-build > "$RUNNER_TEMP/fitness-api.log" 2>&1 &
           api_pid=$!
-          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          trap 'kill "$api_pid" 2>/dev/null || true; docker rm -f hub-ci-web >/dev/null 2>&1 || true' EXIT
           if ! curl --fail --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:5087/api/health; then
             cat "$RUNNER_TEMP/fitness-api.log"
             exit 1
@@ -82,3 +83,10 @@ jobs:
             cat "$RUNNER_TEMP/fitness-api.log"
             exit 1
           fi
+          sed 's/api:8080/127.0.0.1:5087/g;s/listen 8080;/listen 127.0.0.1:5088;/' frontend/nginx.conf > "$RUNNER_TEMP/ci-nginx.conf"
+          docker run -d --name hub-ci-web --network host \
+            -v "$RUNNER_TEMP/ci-nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v "$GITHUB_WORKSPACE/frontend/dist:/usr/share/nginx/html:ro" \
+            nginxinc/nginx-unprivileged:stable-alpine
+          curl --fail --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:5088/api/health
+          python3 scripts/jobs-proxy-smoke.py
