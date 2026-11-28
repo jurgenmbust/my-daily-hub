@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "application": {
+    "externalId": "ejemplo-empresa-vacante-001",
+    "title": "Software Engineer (ejemplo)",
+    "company": "Empresa de ejemplo",
+    "url": "",
+    "location": "Costa Rica / remoto",
+    "description": "Pega aquí el texto completo de la vacante que deseas guardar. Este archivo solo demuestra el formato.",
+    "status": "preparing",
+    "cvChanges": [{ "section": "Perfil", "before": "Texto actual del CV", "after": "Texto propuesto basado en experiencia real", "reason": "Relación con un requisito de la vacante", "applied": false }],
+    "notes": "No es una postulación real ni confirma un envío.",
+    "sourceConversation": "",
+    "followUpOn": null
+  }
+}

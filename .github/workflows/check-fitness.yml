@@ -1,4 +1,4 @@
-name: Check Fitness module
+name: Check application modules
 on:
   pull_request:
     paths:
@@ -7,6 +7,13 @@ on:
       - "tests/**"
       - "examples/**"
       - "scripts/fitness-smoke.py"
+      - "scripts/jobs-smoke.py"
+      - "scripts/push-job.py"
+      - "scripts/job-intake-mcp.py"
+      - "scripts/test_job_bridge.py"
+      - "docs/job-intake.openapi.json"
+      - "scripts/deploy-jobs.sh"
+      - "deploy/home/refresh-web-base.sh"
       - ".github/workflows/check-fitness.yml"
 permissions:
   contents: read
@@ -37,6 +44,11 @@ jobs:
           node-version: "22"
       - name: Backend validation, authorization and history tests
         run: dotnet test tests/Hub.Tests.csproj --configuration Release
+      - name: Check owner deployment and import scripts
+        run: |
+          bash -n scripts/deploy-jobs.sh deploy/home/refresh-web-base.sh
+          python3 -m py_compile scripts/push-job.py scripts/jobs-smoke.py
+          python3 scripts/test_job_bridge.py
       - name: Frontend tests and production build
         working-directory: frontend
         run: |
@@ -63,6 +75,10 @@ jobs:
             exit 1
           fi
           if ! python3 scripts/fitness-smoke.py; then
+            cat "$RUNNER_TEMP/fitness-api.log"
+            exit 1
+          fi
+          if ! python3 scripts/jobs-smoke.py; then
             cat "$RUNNER_TEMP/fitness-api.log"
             exit 1
           fi

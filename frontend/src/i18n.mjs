@@ -1,4 +1,5 @@
 export const spanish = {
+  "Job applications": "Postulaciones",
   Fitness: "Fitness",
   scheduled: "Programado",
   in_progress: "En curso",

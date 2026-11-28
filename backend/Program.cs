@@ -23,14 +23,18 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     o.Events.OnRedirectToAccessDenied = c => { c.Response.StatusCode = 403; return Task.CompletedTask; };
 });
 builder.Services.AddAuthorization(); builder.Services.AddProblemDetails();
-builder.Services.AddRateLimiter(o => { o.RejectionStatusCode = 429; o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "local", _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) })); });
+builder.Services.AddRateLimiter(o => {
+    o.RejectionStatusCode = 429;
+    o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "local", _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+    o.AddPolicy("job-intake", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "local", _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
+});
 builder.Services.AddHealthChecks().AddDbContextCheck<HubDb>();
 var app = builder.Build();
 app.UseExceptionHandler();
 app.Use(async (ctx, next) =>
 {
     ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
-    if (ctx.Request.Method is not ("GET" or "HEAD" or "OPTIONS") && ctx.Request.Headers["X-Hub-Request"] != "1") { ctx.Response.StatusCode = 400; await ctx.Response.WriteAsJsonAsync(new { detail = "Missing request protection header." }); return; }
+    if (ctx.Request.Method is not ("GET" or "HEAD" or "OPTIONS") && ctx.Request.Path != "/api/job-intake" && ctx.Request.Headers["X-Hub-Request"] != "1") { ctx.Response.StatusCode = 400; await ctx.Response.WriteAsJsonAsync(new { detail = "Missing request protection header." }); return; }
     await next();
 });
 app.UseAuthentication(); app.UseAuthorization(); app.UseRateLimiter();
@@ -49,6 +53,7 @@ if (!app.Environment.IsEnvironment("Testing"))
 app.MapHealthChecks("/api/health");
 app.MapHubAuth();
 app.MapHubTasks();
+app.MapHubJobs();
 app.MapHubFitness();
 app.Run();
 public partial class Program;
