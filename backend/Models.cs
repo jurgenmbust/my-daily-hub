@@ -35,6 +35,9 @@ public class Completion
 }
 public class HubDb(DbContextOptions<HubDb> options) : DbContext(options)
 {
+    public DbSet<JobApplication> JobApplications => Set<JobApplication>();
+    public DbSet<JobSubmission> JobSubmissions => Set<JobSubmission>();
+    public DbSet<JobIntakeKey> JobIntakeKeys => Set<JobIntakeKey>();
     public DbSet<FitnessPlan> FitnessPlans => Set<FitnessPlan>();
     public DbSet<FitnessVersion> FitnessVersions => Set<FitnessVersion>();
     public DbSet<FitnessSession> FitnessSessions => Set<FitnessSession>();
@@ -43,6 +46,7 @@ public class HubDb(DbContextOptions<HubDb> options) : DbContext(options)
     public DbSet<Completion> Completions => Set<Completion>();
     protected override void OnModelCreating(ModelBuilder b)
     {
+        Jobs.Configure(b);
         FitnessCodec.Configure(b);
         b.Entity<HubUser>().HasIndex(x => x.Username).IsUnique();
         b.Entity<TaskItem>().HasIndex(x => new { x.UserId, x.StartDate });

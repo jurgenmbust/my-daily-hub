@@ -5,6 +5,7 @@ import { shift, occurs, localDate } from "./schedule.mjs";
 import "./style.css";
 import "./polish.css";
 import Fitness from "./Fitness";
+import Jobs from "./Jobs";
 import type { FitnessEvent } from "./Fitness";
 import {
   initialLanguage,
@@ -18,6 +19,7 @@ import type { Theme } from "./theme.mjs";
 
 function Icon({ name }: { name: string }) {
   const paths: Record<string, React.ReactNode> = {
+    jobs: (<><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V4h8v3M3 12a21 21 0 0 0 18 0m-9 0v3" /></>),
     fitness: (
       <>
         <path d="m5 3 4 4m6 10 4 4M3 5l4 4m10 6 4 4M7 7l10 10M2 8l6-6m8 20 6-6" />
@@ -453,7 +455,7 @@ export default function App() {
         </a>
         <p className="eyebrow nav-heading">{tr("YOUR PERSONAL SPACE")}</p>
         <nav aria-label={tr("Pages")}>
-          {["Today", "All tasks", "Calendar", "Fitness", "Settings"].map(
+          {["Today", "All tasks", "Calendar", "Fitness", "Job applications", "Settings"].map(
             (p, i) => (
               <button
                 type="button"
@@ -466,7 +468,7 @@ export default function App() {
                 }}
               >
                 <Icon
-                  name={["home", "list", "calendar", "fitness", "settings"][i]}
+                  name={["home", "list", "calendar", "fitness", "jobs", "settings"][i]}
                 />
                 <span>{tr(p)}</span>
                 {page === p && (
@@ -538,7 +540,7 @@ export default function App() {
                 : tr("Your plans, at your own pace.")}
             </p>
           </div>
-          {page !== "Fitness" && (
+          {page !== "Fitness" && page !== "Job applications" && (
             <button onClick={() => openEditor()}>{tr("＋ New task")}</button>
           )}
         </header>
@@ -802,6 +804,7 @@ export default function App() {
             )}
           </>
         )}
+        {page === "Job applications" && <Jobs key={user.username} language={language} timezone={user.timezone} />}
         {page === "Fitness" && (
           <Fitness
             language={language}

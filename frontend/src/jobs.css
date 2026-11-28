@@ -1,0 +1,342 @@
+.jobs-module {
+  max-width: 1280px;
+  margin-inline: auto;
+  min-width: 0;
+}
+.jobs-module h2 {
+  font-size: 1.35rem;
+  margin: 0.6rem 0;
+}
+.jobs-module h3 {
+  font-size: 1rem;
+  margin-top: 1.8rem;
+}
+.jobs-module .muted,
+.jobs-module small {
+  color: var(--muted);
+}
+.job-heading,
+.job-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.job-heading {
+  align-items: flex-start;
+  margin-bottom: 1.6rem;
+}
+.job-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.jobs-module button.secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-input);
+}
+.job-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+.job-stats > div {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+}
+.job-stats span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.job-stats strong {
+  display: block;
+  font-size: 2rem;
+  margin-top: 0.5rem;
+}
+.job-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.5rem;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.job-tabs button {
+  border-radius: 8px 8px 0 0;
+}
+.job-tabs .selected {
+  background: var(--surface-active);
+  color: var(--text);
+  border-bottom: 2px solid var(--primary);
+}
+.job-filters {
+  display: flex;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.job-filters .job-search {
+  flex: 1;
+  min-width: min(240px, 100%);
+}
+.jobs-module label {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0;
+  min-width: 0;
+}
+.jobs-module input,
+.jobs-module select,
+.jobs-module textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border-input);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.75rem;
+  font: inherit;
+  font-weight: 400;
+  box-sizing: border-box;
+}
+.jobs-module input[type="file"] {
+  font-size: 0.8rem;
+}
+.jobs-module textarea {
+  resize: vertical;
+}
+.job-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.jobs-module .job-card {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  text-align: left;
+  font-weight: 400;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+  min-width: 0;
+}
+.jobs-module .job-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+.job-card h2 {
+  overflow-wrap: anywhere;
+  font-family: inherit;
+}
+.job-company {
+  color: var(--muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+.job-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.65rem;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--surface-active);
+  color: var(--text);
+}
+.job-badge.applied,
+.job-badge.interview,
+.job-badge.offer {
+  background: var(--activity-bg);
+  color: var(--activity-text);
+}
+.job-badge.rejected,
+.job-badge.withdrawn {
+  background: var(--high-bg);
+  color: var(--high-text);
+}
+.job-card-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.job-empty {
+  text-align: center;
+  padding: 4rem 1rem;
+  border: 1px dashed var(--border-input);
+  border-radius: 16px;
+}
+.job-empty > span {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--surface-active);
+  font-size: 1.8rem;
+  color: var(--primary);
+}
+.job-empty p {
+  color: var(--muted);
+}
+.job-panel {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 1.6rem;
+  margin-bottom: 1.5rem;
+  min-width: 0;
+}
+.job-panel > label,
+.job-panel > .job-actions,
+.job-panel > p {
+  margin-block: 1rem;
+}
+.job-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-block: 1.5rem;
+}
+.job-changes {
+  display: grid;
+  gap: 0.75rem;
+}
+.job-change {
+  margin: 0.75rem 0;
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--page);
+  min-width: 0;
+}
+.job-change > label {
+  margin-bottom: 0.8rem;
+}
+.job-change small {
+  display: block;
+  margin-top: 1rem;
+  font-size: 0.75rem;
+}
+.job-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  font-size: 0.9rem;
+}
+.job-change .job-text {
+  margin-top: 0.35rem;
+}
+.jobs-module .job-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.jobs-module .job-checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+.job-detail-top {
+  margin-bottom: 1.5rem;
+}
+.job-submission {
+  border-top: 1px solid var(--border);
+  padding: 1.25rem 0;
+}
+.job-submission summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.job-submission summary small,
+.job-key small {
+  display: block;
+  margin-top: 0.5rem;
+  font-weight: 400;
+}
+.job-integration {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.job-key-form {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+.job-key {
+  border-top: 1px solid var(--border);
+  padding: 1rem 0;
+}
+.job-token {
+  background: var(--surface-tint);
+  border: 1px solid var(--border-input);
+  padding: 1rem;
+  border-radius: 10px;
+}
+.job-token textarea {
+  overflow-wrap: anywhere;
+}
+.job-endpoint {
+  display: block;
+  padding: 0.8rem;
+  background: var(--page);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.job-connection,
+.job-notice {
+  color: var(--primary);
+}
+.job-pagination {
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+@media (max-width: 900px) {
+  .job-integration,
+  .job-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 550px) {
+  .job-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+  }
+  .job-stats > div {
+    padding: 1rem;
+  }
+  .job-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .job-panel {
+    padding: 1.1rem;
+  }
+  .job-filters > label {
+    width: 100%;
+  }
+  .job-detail-top {
+    align-items: start;
+  }
+  .job-actions button {
+    white-space: normal;
+  }
+}
