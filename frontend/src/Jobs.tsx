@@ -1034,7 +1034,7 @@ export default function Jobs({
           <section className="job-panel">
             <h2>{t("Conversation instructions")}</h2>
             <p className="job-connection">
-              <span aria-hidden="true">◌</span> {t("Connection not configured")}
+              <span aria-hidden="true">◌</span> {t("Connection setup")}
             </p>
             <p>
               {t(

@@ -104,7 +104,7 @@ export const jobCopy: Record<string, string> = {
   "No keys": "No hay claves de conexión",
   "Create-only access for this account. No access to other users, CV files or database credentials.":
     "Permite agregar vacantes a esta cuenta. No permite leer CV, modificar registros ni acceder a otros usuarios o a las credenciales de la base de datos.",
-  "Connection not configured": "Conexión pendiente de configurar",
+  "Connection setup": "Configuración de la conexión",
   "An existing ChatGPT conversation cannot write here automatically. Use JSON import now, or configure an authenticated connector to this API.":
     "Tu conversación de ChatGPT necesita una herramienta conectada para guardar aquí directamente. Mientras la configuras, puede generar el JSON para importarlo en esta pantalla.",
   "jobs.invalidExternalId":
@@ -135,6 +135,13 @@ export const jobCopy: Record<string, string> = {
     "No se pudo copiar. Selecciona y copia el texto manualmente.",
 };
 export const jobErrors: Record<string, string> = {
+  saved: "Saved",
+  preparing: "Preparing CV",
+  applied: "Applied",
+  interview: "Interview",
+  offer: "Offer",
+  rejected: "Rejected",
+  withdrawn: "Withdrawn",
   "jobs.invalidExternalId":
     "A stable reference is required (120 characters max).",
   "jobs.requiredTitleCompany":
