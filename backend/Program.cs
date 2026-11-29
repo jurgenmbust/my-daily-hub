@@ -55,5 +55,6 @@ app.MapHubAuth();
 app.MapHubTasks();
 app.MapHubJobs();
 app.MapHubFitness();
+app.MapHubWellness();
 app.Run();
 public partial class Program;

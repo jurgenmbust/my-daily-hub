@@ -57,6 +57,13 @@ public class WorkoutPlan
     public string? Description { get; set; }
     public int? GeneralRestSeconds { get; set; }
     public List<WorkoutDay>? Days { get; set; }
+    public int? DurationWeeks { get; set; }
+    public bool StrengthClearancePending { get; set; }
+    public List<WorkoutDay>? TemporaryDays { get; set; }
+    public List<PlanSection>? Guidance { get; set; }
+    public List<ProgressionPhase>? Phases { get; set; }
+    public NutritionGuide? Nutrition { get; set; }
+    public JsonElement? SourceDocument { get; set; }
 }
 public class WorkoutDay
 {
@@ -75,6 +82,9 @@ public class WorkoutExercise
     public WorkoutWeight? SuggestedWeight { get; set; }
     public bool? PerSide { get; set; }
     public string? Notes { get; set; }
+    public string? Category { get; set; }
+    public string? ImageKey { get; set; }
+    public int? RestSeconds { get; set; }
 }
 public record WorkoutRange(int? Min, int? Max);
 public record WorkoutWeight(decimal? Value, string? Unit);
@@ -113,7 +123,7 @@ public static class FitnessCodec
         WorkoutImport input;
         try { input = JsonSerializer.Deserialize<WorkoutImport>(raw, Json) ?? throw new JsonException(); }
         catch (Exception e) when (e is JsonException or FormatException or OverflowException) { throw new ArgumentException("Invalid workout JSON. Check field types, dates and weekday values."); }
-        if (input.SchemaVersion.ValueKind is not (JsonValueKind.String or JsonValueKind.Number) || !new[] { "1", "1.0" }.Contains(input.SchemaVersion.ToString())) throw new ArgumentException("Unsupported schema_version. Use version 1.");
+        if (input.SchemaVersion.ValueKind is not (JsonValueKind.String or JsonValueKind.Number) || !new[] { "1", "1.0", "2", "2.0" }.Contains(input.SchemaVersion.ToString())) throw new ArgumentException("Unsupported schema_version. Use version 1 or 2.");
         input.ImportMode ??= "upsert";
         if (!new[] { "create", "update", "upsert" }.Contains(input.ImportMode)) throw new ArgumentException("import_mode must be create, update or upsert.");
         var p = input.Plan ?? throw new ArgumentException("plan is required.");
@@ -122,9 +132,10 @@ public static class FitnessCodec
         p.Timezone ??= timezone; p.Language ??= "es";
         try { TimeZoneInfo.FindSystemTimeZoneById(p.Timezone); } catch { throw new ArgumentException("Unknown plan timezone."); }
         if (p.Language is not ("en" or "es") || p.Description?.Length > 10000 || p.GeneralRestSeconds is < 0 or > 3600 || p.Timezone.Length > 100) throw new ArgumentException("Invalid plan language, description, timezone or rest interval.");
+        Wellness.Validate(p, input.SchemaVersion.ToString().StartsWith("2"));
         if (p.Days is null || p.Days.Count is < 1 or > 7 || p.Days.Any(x => x is null) || p.Days.Select(x => x.Weekday).Distinct().Count() != p.Days.Count) throw new ArgumentException("Include 1–7 unique workout days.");
         var total = 0;
-        foreach (var day in p.Days)
+        foreach (var day in p.Days.Concat(p.TemporaryDays ?? []))
         {
             if (day.Weekday is < 1 or > 7 || day.Title?.Length > 200 || day.Notes?.Length > 10000) throw new ArgumentException("Invalid day weekday, title or notes.");
             day.Exercises ??= []; // Empty days are explicit rest days.
@@ -136,6 +147,7 @@ public static class FitnessCodec
                 total += e.Sets.Value;
                 if (!Range(e.Repetitions, 10000) || !Range(e.DurationSeconds, 86400)) throw new ArgumentException("Invalid repetition or duration range (min must not exceed max).");
                 if (e.SuggestedWeight is { } w && (w.Value is < 0 or > 10000 || (w.Value.HasValue && w.Unit is not ("kg" or "lb")))) throw new ArgumentException("Weight must be 0–10000 and use kg or lb.");
+                if (e.Category is not (null or "strength" or "cardio" or "mobility" or "recovery") || e.RestSeconds is < 0 or > 3600 || e.ImageKey is not null && !Wellness.ImageKeys.Contains(e.ImageKey)) throw new ArgumentException("Invalid exercise category, rest or image key.");
             }
         }
         if (total > 500) throw new ArgumentException("Plan supports at most 500 sets per week.");
@@ -145,8 +157,10 @@ public static class FitnessCodec
     public static string Hash(string raw) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(raw))).ToLowerInvariant();
     public static DateOnly Today(string zone) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById(zone)));
     public static int Weekday(DateOnly date) => ((int)date.DayOfWeek + 6) % 7 + 1;
+    public static List<WorkoutDay> ActiveDays(WorkoutPlan p) => p.StrengthClearancePending ? p.TemporaryDays! : p.Days!;
     public static void Configure(ModelBuilder b)
     {
+        Wellness.Configure(b);
         b.Entity<FitnessPlan>().HasIndex(x => new { x.UserId, x.ExternalId }).IsUnique();
         b.Entity<FitnessPlan>().HasAlternateKey(x => new { x.Id, x.UserId });
         b.Entity<FitnessPlan>().Property(x => x.ExternalId).HasMaxLength(100);

@@ -1,0 +1,132 @@
+.plan-guidance {
+  margin-block: 18px;
+}
+.fitness-day-details { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-block: 12px; }
+.fitness-day-details > summary { cursor: pointer; }
+.fitness-day-details > summary h4 { display: inline; margin-right: 12px; }
+.fitness-day-details > summary small { display: inline; }
+.fitness-pending { margin-top: 20px; border: 1px dashed var(--focus); padding: 16px; border-radius: 12px; }
+.plan-guidance details,
+.nutrition-reference details,
+.wellness-history details {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 10px 0;
+  background: var(--surface);
+}
+.plan-guidance summary,
+.nutrition-reference summary,
+.wellness-history summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.wellness-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  margin-top: 12px;
+}
+.clearance-note {
+  border: 1px solid var(--focus);
+  border-left: 4px solid var(--focus);
+  background: var(--surface-tint);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.clearance-note p {
+  margin: 10px 0 0;
+}
+.nutrition-reference {
+  margin-block: 20px;
+}
+.nutrition-targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+.nutrition-targets > div {
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--page);
+}
+.nutrition-targets strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 20px;
+}
+.nutrition-targets em {
+  font-size: 12px;
+  font-style: normal;
+}
+.wellness-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 16px;
+  margin-block: 16px;
+}
+.wellness-panel fieldset {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+.wellness-panel fieldset label {
+  min-width: 0;
+}
+.wellness-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.wellness-controls label {
+  flex: 1;
+  min-width: 150px;
+}
+.wellness-history {
+  margin-top: 24px;
+}
+.wellness-history dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.wellness-history dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+.exercise-guide {
+  margin: 15px 0;
+  max-width: 360px;
+}
+.exercise-guide img {
+  display: block;
+  height: 210px;
+  width: 100%;
+  object-fit: contain;
+  background: #1d352d;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.exercise-guide figcaption {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 7px;
+  line-height: 1.5;
+}
+.exercise-guide small {
+  font-size: 10px;
+  margin-top: 5px;
+}
+@media (max-width: 550px) {
+  .wellness-fields {
+    grid-template-columns: 1fr;
+  }
+  .wellness-controls label {
+    width: 100%;
+    flex-basis: 100%;
+  }
+}

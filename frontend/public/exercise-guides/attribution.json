@@ -1,0 +1,38 @@
+[
+  {
+    "id": "walking",
+    "sha256": "9ce080f52bc91ce74101c4e0f41ab4a096a95246a09ef10a14592da7c09b2d9d",
+    "source": "https://alexmollard.github.io/Open-Exercise-Art/png/walking.png",
+    "license": "CC-BY-SA-4.0",
+    "author": "Alex Mollard / Open Exercise Art",
+    "origin": "AI-generated for Ironvellum; approved by Alex Mollard; see PROVENANCE.md",
+    "modified": false
+  },
+  {
+    "id": "dumbbell-bench-press",
+    "sha256": "39c4482bdf1f43f802dbf1defcbfeb9607044af453eb6ec3393e0ff96ecd4613",
+    "source": "https://alexmollard.github.io/Open-Exercise-Art/png/dumbbell-bench-press.png",
+    "license": "CC-BY-SA-4.0",
+    "author": "Alex Mollard / Open Exercise Art",
+    "origin": "AI-generated for Ironvellum; approved by Alex Mollard; see PROVENANCE.md",
+    "modified": false
+  },
+  {
+    "id": "seated-dumbbell-curl",
+    "sha256": "9ed9ea528ee105cba344b5ac9b59817df458900e65443a87571ae0dea7cc452a",
+    "source": "https://alexmollard.github.io/Open-Exercise-Art/png/seated-dumbbell-curl.png",
+    "license": "CC-BY-SA-4.0",
+    "author": "Alex Mollard / Open Exercise Art",
+    "origin": "AI-generated for Ironvellum; approved by Alex Mollard; see PROVENANCE.md",
+    "modified": false
+  },
+  {
+    "id": "calf-raise",
+    "sha256": "dc2faaa8fc1d01b71dd0f3259c7abe516b71d5f9d187d895e6385ae579e266ec",
+    "source": "https://alexmollard.github.io/Open-Exercise-Art/png/calf-raise.png",
+    "license": "CC-BY-SA-4.0",
+    "author": "Alex Mollard / Open Exercise Art",
+    "origin": "AI-generated for Ironvellum; approved by Alex Mollard; see PROVENANCE.md",
+    "modified": false
+  }
+]
