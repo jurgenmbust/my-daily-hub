@@ -5,6 +5,7 @@ import "./fitness.css";
 import { translate } from "./i18n.mjs";
 import ExerciseGuide from "./ExerciseGuide";
 import Wellness, { PlanGuidance } from "./Wellness";
+import ActivateRoutine from "./ActivateRoutine";
 import DurationInput from "./DurationInput";
 import { formatDuration, formatDurationRange } from "./duration.mjs";
 import type { ExtendedPlan } from "./wellness-types";
@@ -54,7 +55,7 @@ type Document = {
     temporary_days?: Day[] | null;
   };
 };
-type Version = {
+export type Version = {
   id: string;
   planId: string;
   version: string;
@@ -204,7 +205,7 @@ const es: Record<string, string> = {
   Exercise: "Ejercicio",
   Repetitions: "Repeticiones",
   Weight: "Peso",
-  "Duration (seconds)": "Duración (segundos)",
+  "Duration": "Duraci\u00f3n",
   Set: "Serie",
   Notes: "Notas",
   Rest: "Descanso",
@@ -727,6 +728,14 @@ export default function Fitness({
             {tr("Back")}
           </button>
           {planDetails(selected)}
+          {selected.document.plan.strength_clearance_pending &&
+            plans.find(p => p.id === selected.planId)?.versions[0]?.id === selected.id && (
+              <ActivateRoutine key={selected.id} version={selected} language={language} onActivated={async result => {
+                setSelected(result); await load(); onSaved();
+                setNotice(language === "es" ? "Rutina completa programada. Revisa la fecha de vigencia de la nueva versión." : "Full routine scheduled. Check the new version’s effective date.");
+              }} />
+            )}
+
         </section>
       )}
       {session && (
