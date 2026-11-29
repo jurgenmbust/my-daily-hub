@@ -5,6 +5,8 @@ import "./fitness.css";
 import { translate } from "./i18n.mjs";
 import ExerciseGuide from "./ExerciseGuide";
 import Wellness, { PlanGuidance } from "./Wellness";
+import DurationInput from "./DurationInput";
+import { formatDuration, formatDurationRange } from "./duration.mjs";
 import type { ExtendedPlan } from "./wellness-types";
 
 export type FitnessEvent = {
@@ -399,8 +401,8 @@ export default function Fitness({
                   <dd>{range(e.repetitions)}</dd>
                 </div>
                 <div>
-                  <dt>{tr("Duration (seconds)")}</dt>
-                  <dd>{range(e.duration_seconds)}</dd>
+                  <dt>{tr("Duration")}</dt>
+                  <dd>{formatDurationRange(e.duration_seconds, language)}</dd>
                 </div>
                 <div>
                   <dt>{tr("Weight")}</dt>
@@ -753,7 +755,7 @@ export default function Fitness({
               <ExerciseGuide exercise={e} language={language} />
               <p>
                 {tr("Planned")}: {e.sets} × {range(e.repetitions)} ·{" "}
-                {range(e.duration_seconds)} s ·{" "}
+                {formatDurationRange(e.duration_seconds, language)} s ·{" "}
                 {e.suggested_weight?.value ?? "—"} {e.suggested_weight?.unit}{" "}
                 {e.per_side ? tr("Per side") : ""}
               </p>
@@ -860,23 +862,11 @@ export default function Fitness({
                         <option>lb</option>
                       </select>
                     </label>
-                    <label>
-                      {tr("Duration (seconds)")}
-                      <input
-                        type="number"
-                        min="0"
-                        max="86400"
-                        value={x.durationSeconds ?? ""}
-                        onChange={(ev) =>
-                          changeSet(e.id, x.set, {
-                            durationSeconds:
-                              ev.target.value === ""
-                                ? null
-                                : Number(ev.target.value),
-                          })
-                        }
-                      />
-                    </label>
+                    <DurationInput
+                      value={x.durationSeconds}
+                      language={language}
+                      onChange={(durationSeconds) => changeSet(e.id, x.set, { durationSeconds })}
+                    />
                     <label className="fitness-set-notes">
                       {tr("Notes")}
                       <input
@@ -999,7 +989,7 @@ export default function Fitness({
                             "Set",
                             "Repetitions",
                             "Weight",
-                            "Duration (seconds)",
+                            "Duration",
                           ].map((x) => (
                             <th key={x}>{tr(x)}</th>
                           ))}
