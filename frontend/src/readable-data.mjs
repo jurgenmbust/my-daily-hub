@@ -70,6 +70,12 @@ export function tableColumns(nodes) {
     )
   )
     return null;
+  if (
+    nodes.some(
+      (n) => new Set(n.children.map((c) => c.label)).size !== n.children.length,
+    )
+  )
+    return null;
   const columns = [
     ...new Set(nodes.flatMap((n) => n.children.map((x) => x.label))),
   ];

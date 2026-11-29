@@ -66,25 +66,27 @@ export default function ReadableData({
           </table>
         </div>
       );
-    const facts = list.filter(
-      (n) =>
-        n.kind === "field" && (!n.children.length || rangeValue(n) !== null),
-    );
-    const rest = list.filter((n) => !facts.includes(n));
+    const isFact = (n: Node) =>
+      n.kind === "field" && (!n.children.length || rangeValue(n) !== null);
     return (
       <>
-        {facts.length > 0 && (
-          <dl className="readable-facts">
-            {facts.map((n, i) => (
-              <div key={i}>
-                <dt>{label(n.label!)}</dt>
-                <dd>{value(rangeValue(n) ?? n.value)}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
         <div className="readable-groups">
-          {rest.map((n, i) => {
+          {list.map((n, i) => {
+            if (isFact(n)) {
+              if (i > 0 && isFact(list[i - 1])) return null;
+              let end = i + 1;
+              while (end < list.length && isFact(list[end])) end++;
+              return (
+                <dl className="readable-facts" key={i}>
+                  {list.slice(i, end).map((fact, j) => (
+                    <div key={j}>
+                      <dt>{label(fact.label!)}</dt>
+                      <dd>{value(rangeValue(fact) ?? fact.value)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              );
+            }
             if (n.kind === "field")
               return (
                 <section
@@ -103,12 +105,12 @@ export default function ReadableData({
               );
             if (n.kind === "item") {
               // Consecutive bullets belong to one semantic list (rendered below).
-              if (i > 0 && rest[i - 1].kind === "item") return null;
-              const items = rest.slice(
+              if (i > 0 && list[i - 1].kind === "item") return null;
+              const items = list.slice(
                 i,
-                rest.findIndex((x, j) => j > i && x.kind !== "item") === -1
-                  ? rest.length
-                  : rest.findIndex((x, j) => j > i && x.kind !== "item"),
+                list.findIndex((x, j) => j > i && x.kind !== "item") === -1
+                  ? list.length
+                  : list.findIndex((x, j) => j > i && x.kind !== "item"),
               );
               return (
                 <ul className="readable-list" key={i}>

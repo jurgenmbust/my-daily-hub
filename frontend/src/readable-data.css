@@ -168,3 +168,8 @@
   max-width: 85ch;
   line-height: 1.7;
 }
+
+.readable-groups > .readable-facts {
+  grid-column: 1 / -1;
+  margin: 0;
+}
