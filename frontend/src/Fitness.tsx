@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import ReadableData from "./ReadableData";
 import { api } from "./api";
 import { localDate, shift } from "./schedule.mjs";
 import "./fitness.css";
@@ -359,6 +360,22 @@ export default function Fitness({
       }
     }
   }, [focus, plans]);
+  function exerciseName(
+    planId: string,
+    exerciseId: string,
+    sessionId?: string,
+  ) {
+    const snapshot = sessions.find(
+      (s) =>
+        s.planId === planId &&
+        (!sessionId || s.id === sessionId) &&
+        s.planned.exercises.some((e) => e.id === exerciseId),
+    );
+    return (
+      snapshot?.planned.exercises.find((e) => e.id === exerciseId)?.name ||
+      exerciseId
+    );
+  }
   const range = (r?: { min: number | null; max: number | null } | null) =>
     !r
       ? "—"
@@ -385,7 +402,7 @@ export default function Fitness({
             {language === "es" ? "actividades" : "activities"}
           </small>
         </summary>
-        {day.notes && <p>{day.notes}</p>}
+        {day.notes && <ReadableData text={day.notes} language={language} />}
         {!day.exercises.length ? (
           <p>{tr("Rest")}</p>
         ) : (
@@ -420,7 +437,7 @@ export default function Fitness({
                   {tr("General rest (seconds)")}: {e.rest_seconds}
                 </p>
               )}
-              {e.notes && <p>{e.notes}</p>}
+              {e.notes && <ReadableData text={e.notes} language={language} />}
             </article>
           ))
         )}
@@ -817,7 +834,7 @@ export default function Fitness({
                 {e.suggested_weight?.value ?? "—"} {e.suggested_weight?.unit}{" "}
                 {e.per_side ? tr("Per side") : ""}
               </p>
-              {e.notes && <p>{e.notes}</p>}
+              {e.notes && <ReadableData text={e.notes} language={language} />}
               {session.status === "in_progress" && (
                 <button
                   type="button"
@@ -1034,7 +1051,7 @@ export default function Fitness({
                         ),
                       ).map((id) => (
                         <option key={id} value={id}>
-                          {id.split(":")[1]}
+                          {exerciseName(id.split(":")[0], id.split(":")[1])}
                         </option>
                       ))}
                     </select>
@@ -1062,14 +1079,21 @@ export default function Fitness({
                           .map((p, i) => (
                             <tr key={p.id + ":" + i}>
                               <td>{formatDate(p.date)}</td>
-                              <td>{p.set.exerciseId}</td>
+                              <td>
+                                {exerciseName(p.planId, p.set.exerciseId, p.id)}
+                              </td>
                               <td>{p.set.set}</td>
                               <td>{p.set.repetitions ?? "—"}</td>
                               <td>
                                 {p.set.weight ?? "—"}{" "}
                                 {p.set.weight !== null ? p.set.unit : ""}
                               </td>
-                              <td>{p.set.durationSeconds ?? "—"}</td>
+                              <td>
+                                {formatDuration(
+                                  p.set.durationSeconds,
+                                  language,
+                                )}
+                              </td>
                             </tr>
                           ))}
                       </tbody>

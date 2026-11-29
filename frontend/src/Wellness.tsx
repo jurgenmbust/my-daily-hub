@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import ReadableData from "./ReadableData";
 import { api } from "./api";
 import { localDate, shift } from "./schedule.mjs";
 import type {
@@ -22,7 +23,7 @@ export function PlanGuidance({
     list?.map((s, i) => (
       <details key={i}>
         <summary>{s.title}</summary>
-        <p className="wellness-text">{s.text}</p>
+        <ReadableData text={s.text} language={language} />
       </details>
     ));
   return (
@@ -59,7 +60,7 @@ export function PlanGuidance({
               <h4>
                 {p.name} · {p.start_week}–{p.end_week}
               </h4>
-              <p className="wellness-text">{p.notes}</p>
+              <ReadableData text={p.notes} language={language} />
             </article>
           ))}
         </details>
@@ -136,13 +137,13 @@ export function NutritionReference({
       {n.menus?.map((s, i) => (
         <details key={"menu" + i}>
           <summary>{s.title}</summary>
-          <p className="wellness-text">{s.text}</p>
+          <ReadableData text={s.text} language={language} />
         </details>
       ))}
       {n.guidance?.map((s, i) => (
         <details key={"guide" + i}>
           <summary>{s.title}</summary>
-          <p className="wellness-text">{s.text}</p>
+          <ReadableData text={s.text} language={language} />
         </details>
       ))}
     </section>
@@ -433,28 +434,74 @@ export default function Wellness({
           }
         >
           <legend>{es ? "Valores registrados" : "Recorded values"}</legend>
-          <div className="wellness-fields">
-            {fields.map((f) => (
-              <label key={f.key}>
-                {es ? f.es : f.en}
-                <input
-                  type="number"
-                  min={f.key === "weightKg" ? 0.1 : 0}
-                  max={f.max}
-                  step={f.step || ".1"}
-                  inputMode="decimal"
-                  value={values[f.key] ?? ""}
-                  onChange={(e) =>
-                    setValues({
-                      ...values,
-                      [f.key]:
-                        e.target.value === "" ? null : Number(e.target.value),
-                    })
-                  }
-                />
-              </label>
-            ))}
-          </div>
+          {[
+            {
+              es: "Alimentación e hidratación",
+              en: "Nutrition and hydration",
+              keys: [
+                "calories",
+                "proteinGrams",
+                "fatGrams",
+                "fiberGrams",
+                "waterLiters",
+              ],
+            },
+            {
+              es: "Medidas corporales",
+              en: "Body measurements",
+              keys: ["weightKg", "waistCm", "hipCm", "chestCm", "thighCm"],
+            },
+            {
+              es: "Bienestar y sensaciones",
+              en: "Wellbeing",
+              keys: [
+                "sleepHours",
+                "energy",
+                "effort",
+                "abdominalPain",
+                "armPain",
+              ],
+            },
+            {
+              es: "Actividad cardiovascular",
+              en: "Cardio activity",
+              keys: ["cardioMinutes", "cardioSpeedKmh"],
+            },
+          ].map((group) => (
+            <section
+              className="wellness-input-section"
+              key={group.en}
+              aria-label={es ? group.es : group.en}
+            >
+              <h3>{es ? group.es : group.en}</h3>
+              <div className="wellness-fields">
+                {fields
+                  .filter((f) => group.keys.includes(f.key))
+                  .map((f) => (
+                    <label key={f.key}>
+                      {es ? f.es : f.en}
+                      <input
+                        type="number"
+                        min={f.key === "weightKg" ? 0.1 : 0}
+                        max={f.max}
+                        step={f.step || ".1"}
+                        inputMode="decimal"
+                        value={values[f.key] ?? ""}
+                        onChange={(e) =>
+                          setValues({
+                            ...values,
+                            [f.key]:
+                              e.target.value === ""
+                                ? null
+                                : Number(e.target.value),
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+              </div>
+            </section>
+          ))}
           <label>
             {es
               ? "Comidas, sensaciones y observaciones"
@@ -496,7 +543,11 @@ export default function Wellness({
         {entries.map((e) => (
           <details key={e.id}>
             <summary>
-              {e.date} ·{" "}
+              {new Intl.DateTimeFormat(es ? "es-CR" : "en-US", {
+                dateStyle: "medium",
+                timeZone: "UTC",
+              }).format(new Date(e.date + "T12:00:00Z"))}{" "}
+              ·{" "}
               {e.values.weightKg != null
                 ? `${e.values.weightKg} kg`
                 : es
@@ -509,11 +560,17 @@ export default function Wellness({
                 .map((f) => (
                   <div key={f.key}>
                     <dt>{es ? f.es : f.en}</dt>
-                    <dd>{e.values[f.key]}</dd>
+                    <dd>
+                      {typeof e.values[f.key] === "number"
+                        ? new Intl.NumberFormat(es ? "es-CR" : "en-US").format(
+                            e.values[f.key] as number,
+                          )
+                        : e.values[f.key]}
+                    </dd>
                   </div>
                 ))}
             </dl>
-            <p className="wellness-text">{e.values.notes}</p>
+            <ReadableData text={e.values.notes} language={language} />
             <button
               className="quiet"
               type="button"

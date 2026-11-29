@@ -1,3 +1,4 @@
+import ReadableData from "./ReadableData";
 import { useEffect, useState } from "react";
 import { api } from "./api";
 import { localDate } from "./schedule.mjs";
@@ -437,9 +438,10 @@ export default function Jobs({
                 {preview.document.application.company} ·{" "}
                 {preview.document.application.location}
               </p>
-              <p className="job-text">
-                {preview.document.application.description}
-              </p>
+              <ReadableData
+                text={preview.document.application.description}
+                language={language}
+              />
               <Changes changes={preview.document.application.cvChanges} />
               {preview.duplicate ? (
                 <p role="status">
@@ -968,13 +970,13 @@ export default function Jobs({
                   )}
                 </div>
                 <h3>{t("Full job description")}</h3>
-                <p className="job-text">{job.description}</p>
+                <ReadableData text={job.description} language={language} />
                 <h3>{t("CV recommendations")}</h3>
                 <Changes changes={job.cvChanges} />
                 {job.notes && (
                   <>
                     <h3>{t("Notes")}</h3>
-                    <p className="job-text">{job.notes}</p>
+                    <ReadableData text={job.notes} language={language} />
                   </>
                 )}
               </article>
@@ -1015,12 +1017,17 @@ export default function Jobs({
                         <p className="job-text">{s.coverLetter}</p>
                       </>
                     )}
-                    {s.notes && <p className="job-text">{s.notes}</p>}
+                    {s.notes && (
+                      <ReadableData text={s.notes} language={language} />
+                    )}
                     <h3>{t("Snapshot at submission")}</h3>
                     <p>
                       <strong>{s.snapshot.title}</strong> · {s.snapshot.company}
                     </p>
-                    <p className="job-text">{s.snapshot.description}</p>
+                    <ReadableData
+                      text={s.snapshot.description}
+                      language={language}
+                    />
                     <Changes changes={s.snapshot.cvChanges} />
                   </details>
                 ))}
