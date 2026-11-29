@@ -36,8 +36,8 @@ export function PlanGuidance({
           </strong>
           <p>
             {es
-              ? "La agenda y las sesiones usan la rutina temporal. Las rutinas de fuerza se conservan como propuestas pendientes, no se activan por fecha. Tras la valoración, importa una nueva versión que refleje lo indicado."
-              : "The schedule and sessions use the temporary routine. Strength routines remain pending proposals and never activate by date. After review, import a new version reflecting the guidance you received."}
+              ? "La agenda y las sesiones usan la rutina temporal. Las rutinas de fuerza se conservan como propuestas pendientes, no se activan por fecha. Tras la valoración, puedes activar la rutina completa si los ejercicios y cargas coinciden con lo autorizado. Si requieren cambios, importa una versión ajustada."
+              : "The schedule and sessions use the temporary routine. Strength routines remain pending proposals and never activate by date. After review, you can activate the full routine if its exercises and loads match your clearance. If changes are needed, import an adjusted version."}
           </p>
         </div>
       )}
