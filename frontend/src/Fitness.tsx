@@ -755,7 +755,7 @@ export default function Fitness({
               <ExerciseGuide exercise={e} language={language} />
               <p>
                 {tr("Planned")}: {e.sets} × {range(e.repetitions)} ·{" "}
-                {formatDurationRange(e.duration_seconds, language)} s ·{" "}
+                {formatDurationRange(e.duration_seconds, language)} ·{" "}
                 {e.suggested_weight?.value ?? "—"} {e.suggested_weight?.unit}{" "}
                 {e.per_side ? tr("Per side") : ""}
               </p>
