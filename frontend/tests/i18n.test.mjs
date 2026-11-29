@@ -2,12 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   initialLanguage,
+  accountLanguage,
   savedLanguage,
   saveLanguage,
   translate,
 } from "../src/i18n.mjs";
 
-test("browser defaults and independent user choices survive reloads", () => {
+test("Spanish defaults and independent manual user choices survive reloads", () => {
   const storage = new Map();
   const originalStorage = Object.getOwnPropertyDescriptor(
     globalThis,
@@ -27,15 +28,17 @@ test("browser defaults and independent user choices survive reloads", () => {
     });
     Object.defineProperty(globalThis, "navigator", {
       configurable: true,
-      value: { language: "es-CR" },
+      value: { language: "en-US" },
     });
     assert.equal(initialLanguage(), "es");
     saveLanguage("en");
     assert.equal(initialLanguage(), "en");
+    assert.equal(accountLanguage("new-user"), "es");
     saveLanguage("es", "ana");
     saveLanguage("en", "jurgen");
     assert.equal(savedLanguage("ana"), "es");
     assert.equal(savedLanguage("jurgen"), "en");
+    assert.equal(accountLanguage("jurgen"), "en");
     assert.equal(savedLanguage("new-user"), null);
     assert.equal(initialLanguage(), "en");
     storage.set("hub.language", "fr");

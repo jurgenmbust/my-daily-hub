@@ -64,9 +64,6 @@ export function PlanGuidance({
           ))}
         </details>
       ) : null}
-      {plan.nutrition && (
-        <NutritionReference nutrition={plan.nutrition} language={language} />
-      )}
       {plan.source_document && (
         <details>
           <summary>
@@ -430,7 +427,11 @@ export default function Wellness({
           }
         }}
       >
-        <fieldset disabled={busy || loading || !version || loadedKey !== `${planId}/${date}`}>
+        <fieldset
+          disabled={
+            busy || loading || !version || loadedKey !== `${planId}/${date}`
+          }
+        >
           <legend>{es ? "Valores registrados" : "Recorded values"}</legend>
           <div className="wellness-fields">
             {fields.map((f) => (
