@@ -4,7 +4,8 @@ import { localDate, shift } from "./schedule.mjs";
 import "./fitness.css";
 import { translate } from "./i18n.mjs";
 import ExerciseGuide from "./ExerciseGuide";
-import Wellness, { PlanGuidance } from "./Wellness";
+import PlanTabs from "./PlanTabs";
+import Wellness, { PlanGuidance, NutritionReference } from "./Wellness";
 import ActivateRoutine from "./ActivateRoutine";
 import DurationInput from "./DurationInput";
 import { formatDuration, formatDurationRange } from "./duration.mjs";
@@ -205,7 +206,7 @@ const es: Record<string, string> = {
   Exercise: "Ejercicio",
   Repetitions: "Repeticiones",
   Weight: "Peso",
-  "Duration": "Duraci\u00f3n",
+  Duration: "Duraci\u00f3n",
   Set: "Serie",
   Notes: "Notas",
   Rest: "Descanso",
@@ -430,39 +431,95 @@ export default function Fitness({
     v: Version | { document: Document; effectiveFrom: string },
   ) {
     const p = v.document.plan;
+    const activation =
+      "id" in v &&
+      p.strength_clearance_pending &&
+      plans.find((plan) => plan.id === v.planId)?.versions[0]?.id === v.id ? (
+        <ActivateRoutine
+          key={v.id}
+          version={v}
+          language={language}
+          onActivated={async (result) => {
+            setSelected(result);
+            await load();
+            onSaved();
+            setNotice(
+              language === "es"
+                ? "Rutina completa programada. Revisa la fecha de vigencia de la nueva versión."
+                : "Full routine scheduled. Check the new version’s effective date.",
+            );
+          }}
+        />
+      ) : null;
     return (
       <>
         <h3>
           {p.name} · {tr("Version")} {p.version}
         </h3>
-        <p>{p.description}</p>
-        <PlanGuidance plan={p} language={language} />
-        <p className="muted">
-          {p.timezone} · {tr("Effective from")}: {formatDate(v.effectiveFrom)}
-        </p>
-        <p>
-          {tr("General rest (seconds)")}: {p.general_rest_seconds ?? "—"}
-        </p>
-        {(p.strength_clearance_pending ? p.temporary_days || [] : p.days).map(
-          (d) => (
-            <React.Fragment key={d.weekday}>{dayDetails(d)}</React.Fragment>
-          ),
-        )}
-        {p.strength_clearance_pending && (
-          <details className="fitness-pending">
-            <summary>
-              {language === "es"
-                ? "Rutinas propuestas de fuerza · pendientes, no activas"
-                : "Proposed strength routines · pending, not active"}
-            </summary>
-            {p.days.map((d) => (
-              <React.Fragment key={d.weekday}>{dayDetails(d)}</React.Fragment>
-            ))}
-          </details>
-        )}
+        <PlanTabs
+          key={p.external_id + p.version + v.effectiveFrom}
+          language={language}
+          general={
+            <>
+              <p>{p.description}</p>
+              <p className="muted">
+                {p.timezone} · {tr("Effective from")}:{" "}
+                {formatDate(v.effectiveFrom)}
+              </p>
+              <PlanGuidance plan={p} language={language} />
+            </>
+          }
+          nutrition={
+            p.nutrition ? (
+              <NutritionReference nutrition={p.nutrition} language={language} />
+            ) : (
+              <p className="muted">
+                {language === "es"
+                  ? "Este plan no incluye indicaciones de alimentación."
+                  : "This plan does not include nutrition guidance."}
+              </p>
+            )
+          }
+          routine={
+            <>
+              {p.strength_clearance_pending && (
+                <p className="clearance-note" role="note">
+                  {language === "es"
+                    ? "Rutina temporal activa. Las propuestas de fuerza siguen pendientes de valoración específica."
+                    : "Temporary routine active. Strength proposals still await specific clearance."}
+                </p>
+              )}
+              <p>
+                {tr("General rest (seconds)")}: {p.general_rest_seconds ?? "—"}
+              </p>
+              {(p.strength_clearance_pending
+                ? p.temporary_days || []
+                : p.days
+              ).map((d) => (
+                <React.Fragment key={d.weekday}>{dayDetails(d)}</React.Fragment>
+              ))}
+              {p.strength_clearance_pending && (
+                <details className="fitness-pending">
+                  <summary>
+                    {language === "es"
+                      ? "Rutinas propuestas de fuerza · pendientes, no activas"
+                      : "Proposed strength routines · pending, not active"}
+                  </summary>
+                  {p.days.map((d) => (
+                    <React.Fragment key={d.weekday}>
+                      {dayDetails(d)}
+                    </React.Fragment>
+                  ))}
+                </details>
+              )}
+              {activation}
+            </>
+          }
+        />
       </>
     );
   }
+
   async function openEvent(e: FitnessEvent) {
     if (e.sessionId) {
       setSession(await api("/fitness/sessions/" + e.sessionId));
@@ -728,14 +785,6 @@ export default function Fitness({
             {tr("Back")}
           </button>
           {planDetails(selected)}
-          {selected.document.plan.strength_clearance_pending &&
-            plans.find(p => p.id === selected.planId)?.versions[0]?.id === selected.id && (
-              <ActivateRoutine key={selected.id} version={selected} language={language} onActivated={async result => {
-                setSelected(result); await load(); onSaved();
-                setNotice(language === "es" ? "Rutina completa programada. Revisa la fecha de vigencia de la nueva versión." : "Full routine scheduled. Check the new version’s effective date.");
-              }} />
-            )}
-
         </section>
       )}
       {session && (
@@ -874,7 +923,9 @@ export default function Fitness({
                     <DurationInput
                       value={x.durationSeconds}
                       language={language}
-                      onChange={(durationSeconds) => changeSet(e.id, x.set, { durationSeconds })}
+                      onChange={(durationSeconds) =>
+                        changeSet(e.id, x.set, { durationSeconds })
+                      }
                     />
                     <label className="fitness-set-notes">
                       {tr("Notes")}

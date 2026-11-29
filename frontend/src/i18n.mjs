@@ -165,13 +165,11 @@ export function savedLanguage(username) {
 }
 /** @returns {Language} */
 export function initialLanguage() {
-  return (
-    savedLanguage() ||
-    (typeof navigator !== "undefined" &&
-    navigator.language.toLowerCase().startsWith("es")
-      ? "es"
-      : "en")
-  );
+  return savedLanguage() || "es";
+}
+/** Every account starts in Spanish unless that account explicitly chose otherwise. */
+export function accountLanguage(username) {
+  return savedLanguage(username) || "es";
 }
 /** @param {Language} language @param {string} [username] */
 export function saveLanguage(language, username) {

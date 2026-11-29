@@ -6,10 +6,15 @@ import "./style.css";
 import "./polish.css";
 import Fitness from "./Fitness";
 import Jobs from "./Jobs";
+import FitnessHome from "./FitnessHome";
+import ThemeCustomization from "./ThemeCustomization";
+import type { Palettes } from "./ThemeCustomization";
+import { savedPalettes, savePalettes } from "./palette.mjs";
+import "./personalization.css";
 import type { FitnessEvent } from "./Fitness";
 import {
   initialLanguage,
-  savedLanguage,
+  accountLanguage,
   saveLanguage,
   translate,
 } from "./i18n.mjs";
@@ -19,7 +24,12 @@ import type { Theme } from "./theme.mjs";
 
 function Icon({ name }: { name: string }) {
   const paths: Record<string, React.ReactNode> = {
-    jobs: (<><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V4h8v3M3 12a21 21 0 0 0 18 0m-9 0v3" /></>),
+    jobs: (
+      <>
+        <rect x="3" y="7" width="18" height="14" rx="2" />
+        <path d="M8 7V4h8v3M3 12a21 21 0 0 0 18 0m-9 0v3" />
+      </>
+    ),
     fitness: (
       <>
         <path d="m5 3 4 4m6 10 4 4M3 5l4 4m10 6 4 4M7 7l10 10M2 8l6-6m8 20 6-6" />
@@ -115,22 +125,25 @@ export default function App() {
     [editor, setEditor] = useState<Draft | null>(null),
     [editId, setEditId] = useState<string | null>(null),
     [busy, setBusy] = useState(false);
+  const [fitnessLoading, setFitnessLoading] = useState(false);
+  const [palettes, setPalettes] = useState<Palettes>({});
   const [fitnessEvents, setFitnessEvents] = useState<FitnessEvent[]>([]);
   const [fitnessFocus, setFitnessFocus] = useState<FitnessEvent | null>(null);
   const [fitnessRefresh, setFitnessRefresh] = useState(0);
   const [language, setLanguage] = useState<Language>(() => initialLanguage());
   const [theme, setTheme] = useState<Theme>(() => initialTheme());
   useEffect(() => {
-    setTheme(
-      user ? savedTheme(user.username) || initialTheme() : initialTheme(),
-    );
+    setTheme(user ? savedTheme(user.username) || "system" : initialTheme());
   }, [user?.username]);
-  useEffect(() => applyTheme(theme), [theme]);
+  useEffect(() => {
+    setPalettes(user ? savedPalettes(user.username) : {});
+  }, [user?.username]);
+  useEffect(() => applyTheme(theme, palettes), [theme, palettes]);
   const tr = (key: string, values?: Record<string, string | number>) =>
     translate(language, key, values);
   const locale = language === "es" ? "es-CR" : "en-US";
   useEffect(() => {
-    if (user) setLanguage(savedLanguage(user.username) || initialLanguage());
+    setLanguage(user ? accountLanguage(user.username) : initialLanguage());
   }, [user?.username]);
   useEffect(() => {
     document.documentElement.lang = language;
@@ -226,15 +239,35 @@ export default function App() {
   useEffect(() => {
     if (user) load().catch((e) => setError(e.message));
   }, [user, today]);
+  const fitnessAnchor = page === "Today" ? today : date;
   useEffect(() => {
+    let live = true;
+    setFitnessEvents([]);
     if (!user) {
-      setFitnessEvents([]);
+      setFitnessLoading(false);
       return;
     }
-    api("/fitness/schedule?from=" + shift(date, -35) + "&to=" + shift(date, 35))
-      .then(setFitnessEvents)
-      .catch((e) => setError(e.message));
-  }, [user, date, fitnessRefresh]);
+    setFitnessLoading(true);
+    api(
+      "/fitness/schedule?from=" +
+        shift(fitnessAnchor, -35) +
+        "&to=" +
+        shift(fitnessAnchor, 35),
+    )
+      .then((rows) => {
+        if (live) setFitnessEvents(rows);
+      })
+      .catch((e) => {
+        if (live) setError(e.message);
+      })
+      .finally(() => {
+        if (live) setFitnessLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [user, fitnessAnchor, fitnessRefresh]);
+
   function openFitness(event: FitnessEvent) {
     setFitnessFocus(event);
     setPage("Fitness");
@@ -455,31 +488,35 @@ export default function App() {
         </a>
         <p className="eyebrow nav-heading">{tr("YOUR PERSONAL SPACE")}</p>
         <nav aria-label={tr("Pages")}>
-          {["Today", "All tasks", "Calendar", "Fitness", "Job applications", "Settings"].map(
-            (p, i) => (
-              <button
-                type="button"
-                className={page === p ? "active" : ""}
-                key={p}
-                aria-current={page === p ? "page" : undefined}
-                onClick={() => {
-                  setFitnessFocus(null);
-                  setPage(p);
-                }}
-              >
-                <Icon
-                  name={["home", "list", "calendar", "fitness", "jobs", "settings"][i]}
-                />
-                <span>{tr(p)}</span>
-                {page === p && (
-                  <span className="nav-marker" aria-hidden="true" />
-                )}
-              </button>
-            ),
-          )}
+          {[
+            "Today",
+            "All tasks",
+            "Calendar",
+            "Fitness",
+            "Job applications",
+            "Settings",
+          ].map((p, i) => (
+            <button
+              type="button"
+              className={page === p ? "active" : ""}
+              key={p}
+              aria-current={page === p ? "page" : undefined}
+              onClick={() => {
+                setFitnessFocus(null);
+                setPage(p);
+              }}
+            >
+              <Icon
+                name={
+                  ["home", "list", "calendar", "fitness", "jobs", "settings"][i]
+                }
+              />
+              <span>{tr(p)}</span>
+              {page === p && <span className="nav-marker" aria-hidden="true" />}
+            </button>
+          ))}
         </nav>
         <div className="sidebar-bottom">
-          {appearanceControls}
           <div className="profile">
             <span className="avatar" aria-hidden="true">
               {user.username[0].toUpperCase()}
@@ -586,6 +623,17 @@ export default function App() {
                 <small>{tr("Days with a completed task")}</small>
               </div>
             </section>
+            <FitnessHome
+              events={fitnessEvents}
+              today={today}
+              language={language}
+              loading={fitnessLoading}
+              onOpen={openFitness}
+              onBrowse={() => {
+                setFitnessFocus(null);
+                setPage("Fitness");
+              }}
+            />
             <div className="content-grid">
               <section>
                 <div className="section-title">
@@ -804,7 +852,13 @@ export default function App() {
             )}
           </>
         )}
-        {page === "Job applications" && <Jobs key={user.username} language={language} timezone={user.timezone} />}
+        {page === "Job applications" && (
+          <Jobs
+            key={user.username}
+            language={language}
+            timezone={user.timezone}
+          />
+        )}
         {page === "Fitness" && (
           <Fitness
             language={language}
@@ -815,6 +869,24 @@ export default function App() {
         )}
         {page === "Settings" && (
           <section className="settings">
+            <section className="settings-personalization">
+              <h2>
+                {language === "es" ? "Personalización" : "Personalization"}
+              </h2>
+              {appearanceControls}
+              <ThemeCustomization
+                language={language}
+                username={user.username}
+                palettes={palettes}
+                onChange={setPalettes}
+                onReset={() => {
+                  setPalettes({});
+                  savePalettes({}, user.username);
+                  setTheme("system");
+                  saveTheme("system", user.username);
+                }}
+              />
+            </section>
             <button
               className="quiet"
               disabled={busy}
