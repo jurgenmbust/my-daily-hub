@@ -29,7 +29,7 @@ public class FitnessTests
     {
         var valid = Document(); var input = FitnessCodec.Parse(valid, "America/Costa_Rica");
         Assert.Null(input.Plan!.Days![0].Exercises![0].DurationSeconds);
-        Assert.Throws<ArgumentException>(() => FitnessCodec.Parse(valid.Replace("\"schema_version\":1", "\"schema_version\":2"), "UTC"));
+        Assert.Throws<ArgumentException>(() => FitnessCodec.Parse(valid.Replace("\"schema_version\":1", "\"schema_version\":3"), "UTC"));
         Assert.Throws<ArgumentException>(() => FitnessCodec.Parse(valid.Replace("\"sets\":2", "\"sets\":-1"), "UTC"));
         Assert.Throws<ArgumentException>(() => FitnessCodec.Parse(valid.Replace("\"weekday\":1", "\"weekday\":1.5"), "UTC"));
         Assert.Throws<ArgumentException>(() => FitnessCodec.Parse(valid.Replace("\"min\":8", "\"min\":30"), "UTC"));

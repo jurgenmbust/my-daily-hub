@@ -3,6 +3,9 @@ import { api } from "./api";
 import { localDate, shift } from "./schedule.mjs";
 import "./fitness.css";
 import { translate } from "./i18n.mjs";
+import ExerciseGuide from "./ExerciseGuide";
+import Wellness, { PlanGuidance } from "./Wellness";
+import type { ExtendedPlan } from "./wellness-types";
 
 export type FitnessEvent = {
   planId: string;
@@ -23,6 +26,9 @@ type Exercise = {
   suggested_weight?: { value: number | null; unit: string | null } | null;
   per_side?: boolean | null;
   notes?: string | null;
+  image_key?: string | null;
+  category?: string | null;
+  rest_seconds?: number | null;
 };
 type Day = {
   weekday: number;
@@ -33,7 +39,7 @@ type Day = {
 type Document = {
   schema_version: number | string;
   import_mode: string;
-  plan: {
+  plan: ExtendedPlan & {
     external_id: string;
     name: string;
     version: string;
@@ -43,6 +49,7 @@ type Document = {
     description: string | null;
     general_rest_seconds: number | null;
     days: Day[];
+    temporary_days?: Day[] | null;
   };
 };
 type Version = {
@@ -95,6 +102,21 @@ type Preview = {
 };
 
 const es: Record<string, string> = {
+  "Nutrition & tracking": "Alimentación y seguimiento",
+  "Unsupported schema_version. Use version 1 or 2.":
+    "Versión de formato no compatible. Usa 1 o 2.",
+  "Use schema_version 2 for nutrition and extended guidance.":
+    "Usa schema_version 2 para alimentación y las indicaciones ampliadas.",
+  "Invalid plan guidance or source document.":
+    "Indicaciones o documento original no válidos.",
+  "Invalid progression phases.": "Fases de progresión no válidas.",
+  "Invalid temporary schedule.": "Agenda temporal no válida.",
+  "Pending clearance requires a temporary schedule without strength or loaded exercises.":
+    "La valoración pendiente requiere una agenda temporal sin fuerza ni ejercicios con carga.",
+  "Invalid nutrition reference ranges or guidance.":
+    "Rangos de alimentación o indicaciones no válidos.",
+  "Invalid exercise category, rest or image key.":
+    "Categoría, descanso o referencia de imagen del ejercicio no válidos.",
   "Invalid workout JSON. Check field types, dates and weekday values.":
     "JSON de entrenamiento no válido. Revisa los tipos de datos, las fechas y los días de la semana.",
   "Unsupported schema_version. Use version 1.":
@@ -341,11 +363,24 @@ export default function Fitness({
         : `${r.min ?? "—"}–${r.max ?? "—"}`;
   function dayDetails(day: Day) {
     return (
-      <div className="fitness-day-details">
-        <h4>
-          {weekdays[day.weekday - 1]} ·{" "}
-          {day.title || tr(day.exercises.length ? "Workout" : "Rest")}
-        </h4>
+      <details
+        className="fitness-day-details"
+        open={
+          day.weekday ===
+            ((new Date(today + "T12:00:00Z").getUTCDay() + 6) % 7) + 1 &&
+          day.exercises.length > 0
+        }
+      >
+        <summary>
+          <h4>
+            {weekdays[day.weekday - 1]} ·{" "}
+            {day.title || tr(day.exercises.length ? "Workout" : "Rest")}
+          </h4>
+          <small>
+            {day.exercises.length}{" "}
+            {language === "es" ? "actividades" : "activities"}
+          </small>
+        </summary>
         {day.notes && <p>{day.notes}</p>}
         {!day.exercises.length ? (
           <p>{tr("Rest")}</p>
@@ -353,6 +388,7 @@ export default function Fitness({
           day.exercises.map((e) => (
             <article className="fitness-exercise" key={e.id}>
               <strong>{e.name}</strong>
+              <ExerciseGuide exercise={e} language={language} />
               <dl>
                 <div>
                   <dt>{tr("Set")}</dt>
@@ -375,11 +411,16 @@ export default function Fitness({
                 </div>
               </dl>
               {e.per_side && <p>{tr("Per side")}</p>}
+              {e.rest_seconds != null && (
+                <p>
+                  {tr("General rest (seconds)")}: {e.rest_seconds}
+                </p>
+              )}
               {e.notes && <p>{e.notes}</p>}
             </article>
           ))
         )}
-      </div>
+      </details>
     );
   }
   function planDetails(
@@ -392,15 +433,30 @@ export default function Fitness({
           {p.name} · {tr("Version")} {p.version}
         </h3>
         <p>{p.description}</p>
+        <PlanGuidance plan={p} language={language} />
         <p className="muted">
           {p.timezone} · {tr("Effective from")}: {formatDate(v.effectiveFrom)}
         </p>
         <p>
           {tr("General rest (seconds)")}: {p.general_rest_seconds ?? "—"}
         </p>
-        {p.days.map((d) => (
-          <React.Fragment key={d.weekday}>{dayDetails(d)}</React.Fragment>
-        ))}
+        {(p.strength_clearance_pending ? p.temporary_days || [] : p.days).map(
+          (d) => (
+            <React.Fragment key={d.weekday}>{dayDetails(d)}</React.Fragment>
+          ),
+        )}
+        {p.strength_clearance_pending && (
+          <details className="fitness-pending">
+            <summary>
+              {language === "es"
+                ? "Rutinas propuestas de fuerza · pendientes, no activas"
+                : "Proposed strength routines · pending, not active"}
+            </summary>
+            {p.days.map((d) => (
+              <React.Fragment key={d.weekday}>{dayDetails(d)}</React.Fragment>
+            ))}
+          </details>
+        )}
       </>
     );
   }
@@ -531,7 +587,13 @@ export default function Fitness({
       </div>
       <nav className="fitness-tabs" aria-label="Fitness">
         <>
-          {["Overview", "My plans", "Weekly schedule", "History"].map((t) => (
+          {[
+            "Overview",
+            "My plans",
+            "Weekly schedule",
+            "History",
+            "Nutrition & tracking",
+          ].map((t) => (
             <button
               type="button"
               key={t}
@@ -548,6 +610,9 @@ export default function Fitness({
           ))}
         </>
       </nav>
+      {tab === "Nutrition & tracking" && (
+        <Wellness plans={plans} language={language} timezone={timezone} />
+      )}
       {error && (
         <p className="error" role="alert">
           {tr(error)}
@@ -685,6 +750,7 @@ export default function Fitness({
           {session.planned.exercises.map((e) => (
             <article className="fitness-exercise" key={e.id}>
               <h3>{e.name}</h3>
+              <ExerciseGuide exercise={e} language={language} />
               <p>
                 {tr("Planned")}: {e.sets} × {range(e.repetitions)} ·{" "}
                 {range(e.duration_seconds)} s ·{" "}

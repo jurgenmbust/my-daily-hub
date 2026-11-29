@@ -90,7 +90,7 @@ public static class FitnessEndpoints
                 var v = group.Where(x => x.EffectiveFrom <= date).OrderByDescending(x => x.EffectiveFrom).ThenByDescending(x => x.ImportedAt).FirstOrDefault();
                 if (v is null) continue;
                 var p = JsonSerializer.Deserialize<WorkoutImport>(v.Document, FitnessCodec.Json)!.Plan!;
-                var day = p.Days!.SingleOrDefault(x => x.Weekday == FitnessCodec.Weekday(date));
+                var day = FitnessCodec.ActiveDays(p).SingleOrDefault(x => x.Weekday == FitnessCodec.Weekday(date));
                 var session = sessions.SingleOrDefault(x => x.PlanId == group.Key && x.Date == date);
                 var rest = day is null || day.Exercises!.Count == 0;
                 var status = session?.Status ?? (rest ? "rest" : date < FitnessCodec.Today(p.Timezone!) ? "missed" : "scheduled");
@@ -107,7 +107,7 @@ public static class FitnessEndpoints
             var v = await db.FitnessVersions.Where(x => x.PlanId == input.PlanId && x.UserId == owner && x.EffectiveFrom <= input.Date).OrderByDescending(x => x.EffectiveFrom).ThenByDescending(x => x.ImportedAt).FirstOrDefaultAsync();
             if (v is null) return Results.BadRequest(new { detail = "No plan version is scheduled for this date." });
             var p = JsonSerializer.Deserialize<WorkoutImport>(v.Document, FitnessCodec.Json)!.Plan!;
-            var day = p.Days!.SingleOrDefault(x => x.Weekday == FitnessCodec.Weekday(input.Date));
+            var day = FitnessCodec.ActiveDays(p).SingleOrDefault(x => x.Weekday == FitnessCodec.Weekday(input.Date));
             if (input.Date != FitnessCodec.Today(p.Timezone!) || day is null || day.Exercises!.Count == 0) return Results.BadRequest(new { detail = "Start workouts only on their scheduled day. Rest days cannot be started." });
             var s = new FitnessSession { UserId = owner, PlanId = input.PlanId, VersionId = v.Id, Date = input.Date, Weekday = day.Weekday, Planned = FitnessCodec.Encode(day) };
             db.FitnessSessions.Add(s);

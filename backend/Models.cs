@@ -35,6 +35,7 @@ public class Completion
 }
 public class HubDb(DbContextOptions<HubDb> options) : DbContext(options)
 {
+    public DbSet<WellnessEntry> WellnessEntries => Set<WellnessEntry>();
     public DbSet<JobApplication> JobApplications => Set<JobApplication>();
     public DbSet<JobSubmission> JobSubmissions => Set<JobSubmission>();
     public DbSet<JobIntakeKey> JobIntakeKeys => Set<JobIntakeKey>();

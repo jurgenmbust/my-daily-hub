@@ -9,6 +9,9 @@ on:
       - "scripts/fitness-smoke.py"
       - "scripts/jobs-smoke.py"
       - "scripts/jobs-proxy-smoke.py"
+      - "scripts/wellness-smoke.py"
+      - "scripts/convert-fitness-plan.py"
+      - "scripts/test_fitness_conversion.py"
       - "scripts/push-job.py"
       - "scripts/job-intake-mcp.py"
       - "scripts/test_job_bridge.py"
@@ -50,6 +53,7 @@ jobs:
           bash -n scripts/deploy-jobs.sh deploy/home/refresh-web-base.sh
           python3 -m py_compile scripts/push-job.py scripts/jobs-smoke.py
           python3 scripts/test_job_bridge.py
+          python3 scripts/test_fitness_conversion.py
       - name: Frontend tests and production build
         working-directory: frontend
         run: |
@@ -90,3 +94,4 @@ jobs:
             nginxinc/nginx-unprivileged:stable-alpine
           curl --fail --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:5088/api/health
           python3 scripts/jobs-proxy-smoke.py
+          python3 scripts/wellness-smoke.py
