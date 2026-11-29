@@ -183,3 +183,9 @@
     flex: 1 1 40%;
   }
 }
+
+.fitness-duration { min-width: 0; grid-column: 1 / -1; width: 100%; max-width: 320px; }
+.fitness-duration > span { display: block; margin-bottom: .35rem; }
+.fitness-duration-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.fitness-duration-parts label { min-width: 0; font-size: .8rem; }
+.fitness-duration-parts input { width: 100%; min-width: 0; }
