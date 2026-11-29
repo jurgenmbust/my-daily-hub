@@ -63,10 +63,10 @@ export default function ThemeCustomization({
               <input
                 type="color"
                 value={p[key]}
-                onChange={(e) => {
+                onInput={(e) => {
                   const next = {
                     ...palettes,
-                    [mode]: { ...p, [key]: e.target.value },
+                    [mode]: { ...p, [key]: e.currentTarget.value },
                   };
                   onChange(next);
                   savePalettes(next, username);
