@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import type { User, Task, RecordDay, Draft } from "./types";
 import { shift, occurs, localDate } from "./schedule.mjs";
@@ -125,6 +125,9 @@ export default function App() {
     [editor, setEditor] = useState<Draft | null>(null),
     [editId, setEditId] = useState<string | null>(null),
     [busy, setBusy] = useState(false);
+  const [mobileNav, setMobileNav] = useState(false);
+  const mobileNavRef = useRef<HTMLButtonElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const [fitnessLoading, setFitnessLoading] = useState(false);
   const [palettes, setPalettes] = useState<Palettes>({});
   const [fitnessEvents, setFitnessEvents] = useState<FitnessEvent[]>([]);
@@ -470,12 +473,22 @@ export default function App() {
       : shift(date, -((new Date(date + "T12:00:00Z").getUTCDay() + 6) % 7));
   return (
     <div className="shell">
-      <aside aria-label={tr("Main navigation")}>
+      <aside
+        aria-label={tr("Main navigation")}
+        data-menu-open={mobileNav}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && mobileNav) {
+            setMobileNav(false);
+            mobileNavRef.current?.focus();
+          }
+        }}
+      >
         <a
           className="brand"
           href="#"
           onClick={(e) => {
             e.preventDefault();
+            setMobileNav(false);
             setPage("Today");
           }}
         >
@@ -486,8 +499,27 @@ export default function App() {
             My Daily Hub<small>{tr("Your day. Your pace.")}</small>
           </span>
         </a>
+        <button
+          type="button"
+          className="mobile-nav-toggle"
+          ref={mobileNavRef}
+          aria-expanded={mobileNav}
+          aria-controls="main-pages main-profile"
+          onClick={() => setMobileNav((open) => !open)}
+        >
+          <Icon name="list" />
+          <span>
+            {mobileNav
+              ? language === "es"
+                ? "Cerrar"
+                : "Close"
+              : language === "es"
+                ? "Menú"
+                : "Menu"}
+          </span>
+        </button>
         <p className="eyebrow nav-heading">{tr("YOUR PERSONAL SPACE")}</p>
-        <nav aria-label={tr("Pages")}>
+        <nav id="main-pages" aria-label={tr("Pages")}>
           {[
             "Today",
             "All tasks",
@@ -503,7 +535,10 @@ export default function App() {
               aria-current={page === p ? "page" : undefined}
               onClick={() => {
                 setFitnessFocus(null);
+                setMobileNav(false);
                 setPage(p);
+                if (window.matchMedia("(max-width: 960px)").matches)
+                  window.requestAnimationFrame(() => mainRef.current?.focus());
               }}
             >
               <Icon
@@ -516,7 +551,7 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <div className="sidebar-bottom">
+        <div className="sidebar-bottom" id="main-profile">
           <div className="profile">
             <span className="avatar" aria-hidden="true">
               {user.username[0].toUpperCase()}
@@ -525,7 +560,10 @@ export default function App() {
               type="button"
               className="profile-copy"
               aria-label={tr("Account settings")}
-              onClick={() => setPage("Settings")}
+              onClick={() => {
+                setMobileNav(false);
+                setPage("Settings");
+              }}
             >
               <strong title={user.username}>{user.username}</strong>
               <small>
@@ -553,7 +591,7 @@ export default function App() {
           </div>
         </div>
       </aside>
-      <main>
+      <main ref={mainRef} tabIndex={-1}>
         <header>
           <div>
             <p className="eyebrow">
@@ -786,9 +824,30 @@ export default function App() {
                   completed = records.filter(
                     (r) => r.date === d && r.done,
                   ).length;
+                const fitness = fitnessEvents.filter((e) => e.date === d),
+                  fitnessCount = fitness.filter(
+                    (e) => e.status !== "rest",
+                  ).length;
                 return (
                   <button
                     key={d}
+                    aria-label={
+                      formatDate(d) +
+                      ". " +
+                      (language === "es"
+                        ? "Tareas programadas: "
+                        : "Planned tasks: ") +
+                      list.length +
+                      ". " +
+                      (language === "es" ? "Completadas: " : "Completed: ") +
+                      completed +
+                      ". Fitness: " +
+                      (fitness.length
+                        ? fitnessCount || tr("rest")
+                        : language === "es"
+                          ? "Sin actividad"
+                          : "No activity")
+                    }
                     className={
                       "day " +
                       (d === date ? "selected " : "") +
@@ -797,30 +856,62 @@ export default function App() {
                     onClick={() => setSelected(d)}
                   >
                     <strong>{Number(d.slice(-2))}</strong>
-                    {fitnessEvents.some((e) => e.date === d) && (
-                      <span className="fitness-calendar-marker">
-                        {tr("Fitness")} ·{" "}
-                        {
-                          fitnessEvents.filter(
-                            (e) => e.date === d && e.status !== "rest",
-                          ).length
-                        }{" "}
-                        {fitnessEvents.some(
-                          (e) => e.date === d && e.status === "completed",
-                        )
-                          ? "✓"
-                          : ""}
-                      </span>
+                    {fitness.length > 0 && (
+                      <>
+                        <span className="fitness-calendar-marker calendar-full">
+                          {fitnessCount
+                            ? `${tr("Fitness")} · ${fitnessCount}`
+                            : tr("rest")}
+                          {fitness.some((e) => e.status === "completed")
+                            ? " ✓"
+                            : ""}
+                        </span>
+                        <span
+                          className="calendar-compact-marker"
+                          aria-hidden="true"
+                        >
+                          <Icon name={fitnessCount ? "fitness" : "moon"} />
+                          {fitnessCount > 0 && <b>{fitnessCount}</b>}
+                        </span>
+                      </>
                     )}
-                    <small>
-                      {list.length
-                        ? tr("{count} planned", { count: list.length })
-                        : ""}
-                    </small>
+                    {list.length > 0 && (
+                      <>
+                        <small className="calendar-full">
+                          {tr("{count} planned", { count: list.length })}
+                        </small>
+                        <span
+                          className="calendar-compact-marker"
+                          aria-hidden="true"
+                        >
+                          <Icon name="list" />
+                          <b>{list.length}</b>
+                        </span>
+                      </>
+                    )}
                     {completed > 0 && <span>{completed} ✓</span>}
                   </button>
                 );
               })}
+            </div>
+            <div
+              className="calendar-legend"
+              aria-label={
+                language === "es" ? "Leyenda del calendario" : "Calendar legend"
+              }
+            >
+              <span>
+                <Icon name="list" />
+                {language === "es" ? "Tareas" : "Tasks"}
+              </span>
+              <span>
+                <Icon name="fitness" />
+                {language === "es" ? "Entrenamientos" : "Workouts"}
+              </span>
+              <span>
+                <Icon name="moon" />
+                {tr("rest")}
+              </span>
             </div>
             <h2 className="section-title">
               {tr("{date} · Daily activity", { date: formatDate(date) })}

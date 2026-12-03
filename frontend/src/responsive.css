@@ -1,0 +1,588 @@
+/* Shared last-loaded responsive rules. Keep overflow local to wide tables. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.shell {
+  min-height: 100svh;
+}
+.shell > main,
+.shell > aside,
+.content-grid > *,
+.section-title > *,
+.job-heading > *,
+.job-row > * {
+  min-width: 0;
+}
+fieldset {
+  min-inline-size: 0;
+}
+input,
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+img,
+video {
+  max-width: 100%;
+}
+input[type="file"] {
+  max-width: 100%;
+}
+.mobile-nav-toggle {
+  display: none;
+}
+.fitness-panel h2,
+.fitness-panel h3,
+.job-panel h2,
+.job-panel h3,
+.section-title h2 {
+  overflow-wrap: anywhere;
+}
+.fitness-table-wrap,
+.readable-table-wrap {
+  min-width: 0;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.modal {
+  max-height: calc(100dvh - 40px);
+  overscroll-behavior-y: contain;
+}
+main.login {
+  min-height: 100svh;
+  padding: 24px;
+  padding-top: max(24px, env(safe-area-inset-top));
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+.login-card {
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .shell {
+    display: block;
+  }
+  .shell > aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 12px;
+    position: static;
+    height: auto;
+    overflow: visible;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 14px max(16px, env(safe-area-inset-right)) 14px
+      max(16px, env(safe-area-inset-left));
+    padding-top: max(14px, env(safe-area-inset-top));
+  }
+  .shell > aside > .brand {
+    margin: 0;
+    min-width: 0;
+    font-size: 18px;
+    gap: 10px;
+  }
+  .shell > aside .brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  .shell > aside .nav-heading {
+    display: none;
+  }
+  .mobile-nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 12px;
+    background: var(--surface-active);
+    color: var(--text);
+    font-size: 14px;
+  }
+  .shell > aside nav {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .shell > aside nav button {
+    min-height: 46px;
+    padding: 11px;
+    font-size: 14px;
+    gap: 9px;
+  }
+  .shell > aside .sidebar-bottom {
+    grid-column: 1/-1;
+    margin: 14px 0 0;
+    padding: 0;
+  }
+  .shell > aside .profile {
+    display: grid;
+    padding-top: 14px;
+  }
+  .shell > aside[data-menu-open="false"] > nav,
+  .shell > aside[data-menu-open="false"] > .sidebar-bottom {
+    display: none;
+  }
+  .shell > main {
+    padding: 24px max(20px, env(safe-area-inset-right))
+      max(28px, env(safe-area-inset-bottom))
+      max(20px, env(safe-area-inset-left));
+  }
+  /* 16px text avoids focus zoom on iPhone while keeping browser zoom available. */
+  .shell input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  .shell select,
+  .shell textarea,
+  .login input:not([type="radio"]):not([type="checkbox"]),
+  .login select,
+  .login textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .shell button,
+  .login button {
+    min-height: 44px;
+  }
+  .shell input[type="date"],
+  .shell input[type="datetime-local"] {
+    appearance: none;
+    -webkit-appearance: none;
+    min-inline-size: 0;
+    width: 100%;
+  }
+  .shell input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+  }
+  .checklist label,
+  .inline,
+  .routine-activation-check {
+    min-height: 44px;
+  }
+  .fitness-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .fitness-tabs button {
+    flex: 0 0 auto;
+    font-size: 14px;
+    padding: 11px 14px;
+    white-space: nowrap;
+  }
+  .content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .activity {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .calendar-toolbar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .calendar-toolbar h2 {
+    grid-column: 1/-1;
+    grid-row: 1;
+    margin: 0 0 4px;
+    font-size: 20px;
+    text-align: center;
+  }
+  .calendar-toolbar > button:first-child {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .calendar-toolbar > button:nth-of-type(2) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .calendar-toolbar > button:last-child {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .calendar-toolbar select {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+  .calendar-toolbar button {
+    padding: 10px 6px;
+    font-size: 14px;
+    white-space: normal;
+  }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  footer span {
+    float: none;
+  }
+  .job-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .shell > main {
+    padding: 22px max(16px, env(safe-area-inset-right))
+      max(24px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+  }
+  header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  header > div {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+  header h1 {
+    font-size: clamp(25px, 7vw, 30px);
+  }
+  header > button {
+    padding: 11px 15px;
+    font-size: 14px;
+    white-space: normal;
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .stats > div {
+    padding: 16px;
+  }
+  .stats > div:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  .stats span,
+  .stats small {
+    font-size: 12px;
+  }
+  .stats strong {
+    font-size: 32px;
+  }
+  .stats em {
+    font-size: 13px;
+  }
+  .section-title {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .task {
+    padding: 16px;
+  }
+  .task-main {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .task-main > button {
+    grid-column: 2;
+    justify-self: start;
+    font-size: 14px;
+  }
+  .task h3 {
+    margin-top: 0;
+  }
+  .meta {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .checklist {
+    padding-left: 0;
+    margin-left: 0;
+  }
+  .checklist label {
+    align-items: flex-start;
+    line-height: 1.5;
+    padding-block: 8px;
+    overflow-wrap: anywhere;
+  }
+  .calendar {
+    gap: 3px;
+  }
+  .day-name {
+    padding: 6px 0;
+    font-size: 11px;
+    min-width: 0;
+  }
+  .day {
+    padding: 7px 3px;
+    min-height: 80px;
+    min-width: 0;
+  }
+  .day strong {
+    font-size: 14px;
+  }
+  .day small,
+  .day span {
+    font-size: 10px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .fitness-calendar-marker {
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+  .fitness-panel {
+    padding: 14px;
+  }
+  .fitness-day-details,
+  .fitness-pending {
+    padding: 12px;
+  }
+  .fitness-exercise {
+    padding: 12px;
+  }
+  .fitness-set {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 10px;
+    gap: 10px;
+  }
+  .fitness-set label {
+    font-size: 13px;
+  }
+  .fitness-set .inline {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 7px;
+  }
+  .fitness-actions > button {
+    flex: 1 1 150px;
+  }
+  .fitness-schedule-item {
+    align-items: stretch;
+  }
+  .fitness-schedule-item > div {
+    flex-basis: 100%;
+  }
+  .fitness-schedule-item > button {
+    width: 100%;
+  }
+  .fitness-week-navigation > label {
+    flex: 1 1 100%;
+  }
+  .exercise-guide {
+    margin-inline: 0;
+    max-width: 100%;
+  }
+  .exercise-guide img {
+    height: clamp(140px, 48vw, 210px);
+  }
+  .readable-group {
+    padding: 12px;
+  }
+  .readable-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .readable-table th,
+  .readable-table td {
+    padding: 10px;
+  }
+  .wellness-panel fieldset {
+    padding: 12px;
+  }
+  .wellness-controls {
+    gap: 10px;
+  }
+  .wellness-controls label {
+    width: 100%;
+    flex-basis: 100%;
+    min-width: 0;
+  }
+  .wellness-history dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nutrition-targets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .job-actions {
+    width: 100%;
+    gap: 10px;
+  }
+  .job-actions button {
+    flex: 1 1 140px;
+  }
+  .job-panel,
+  .job-change {
+    padding: 14px;
+  }
+  .job-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .job-filters > label {
+    min-width: 0;
+    width: 100%;
+  }
+  .job-key {
+    overflow-wrap: anywhere;
+  }
+  .job-badge {
+    white-space: normal;
+  }
+  .settings form,
+  .settings-personalization {
+    padding: 16px;
+  }
+  .settings-personalization .appearance-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .theme-color-grid label {
+    flex-direction: row;
+  }
+  .modal-backdrop {
+    align-items: flex-start;
+    overflow-y: auto;
+    padding: 12px;
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .modal {
+    padding: 18px;
+    max-height: calc(
+      100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
+    width: 100%;
+    margin: 0;
+  }
+  .form-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .modal input,
+  .modal select,
+  .modal textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .modal .section-title {
+    align-items: flex-start;
+  }
+  main.login {
+    padding-inline: max(12px, env(safe-area-inset-left))
+      max(12px, env(safe-area-inset-right));
+  }
+  .login-card {
+    padding: 24px 20px;
+    border-radius: 16px;
+  }
+}
+@media (max-width: 360px) {
+  .shell > main {
+    padding-inline: max(12px, env(safe-area-inset-left))
+      max(12px, env(safe-area-inset-right));
+  }
+  .shell > aside > .brand {
+    font-size: 16px;
+  }
+  .brand small {
+    font-size: 10px;
+  }
+  .mobile-nav-toggle {
+    padding: 10px;
+  }
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fitness-panel {
+    padding: 12px;
+  }
+  .nutrition-targets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Use consistent control sizes on tablets and touch-capable wide screens too. */
+.shell input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+.shell select,
+.shell textarea,
+.login input:not([type="radio"]):not([type="checkbox"]),
+.login select,
+.login textarea {
+  font-size: 16px;
+  min-height: 44px;
+}
+.shell button,
+.login button {
+  min-height: 44px;
+}
+.profile {
+  grid-template-columns: 38px minmax(0, 1fr) 44px;
+}
+.profile .profile-exit {
+  width: 44px;
+  min-width: 44px;
+}
+.shell > main:focus {
+  outline: none;
+}
+.calendar .calendar-compact-marker,
+.calendar-legend {
+  display: none;
+}
+@media (max-width: 600px) {
+  .shell > main > header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell > main > header > button {
+    justify-self: start;
+  }
+  .calendar .day {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 4px;
+    min-height: 86px;
+  }
+  .calendar .day .calendar-full {
+    display: none;
+  }
+  .calendar .day .calendar-compact-marker {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    color: var(--primary);
+    background: transparent;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  .calendar-compact-marker .icon {
+    width: 13px;
+    height: 13px;
+  }
+  .calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    font-size: 12px;
+    margin: 14px 0 24px;
+    color: var(--muted);
+  }
+  .calendar-legend > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .calendar-legend .icon {
+    width: 15px;
+    height: 15px;
+  }
+}
