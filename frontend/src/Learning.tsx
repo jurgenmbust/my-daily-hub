@@ -812,7 +812,7 @@ export default function Learning({ onChanged }: { onChanged?: () => void }) {
     };
   }, [selected, data?.revision]);
   async function load() {
-    const [d, s, se, activeSession] = await Promise.all([
+    const [d, s, se, activeResponse] = await Promise.all([
       api("/learning"),
       api("/learning/statistics"),
       api("/learning/sessions?page=" + sessionPage),
@@ -820,6 +820,7 @@ export default function Learning({ onChanged }: { onChanged?: () => void }) {
     ]);
     setData(d);
     setStats(s);
+    const activeSession = activeResponse.session as Session | null;
     setSessions(
       activeSession && !se.items.some((s: Session) => s.id === activeSession.id)
         ? [activeSession, ...se.items]

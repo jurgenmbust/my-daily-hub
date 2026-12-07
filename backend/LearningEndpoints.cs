@@ -66,7 +66,7 @@ public static class LearningEndpoints
             Learning.Require(to >= from && to.DayNumber - from.DayNumber <= 62, "Selecciona hasta 62 días."); var owner = Access.Owner(c);
             var rows = await db.LearningSessions.AsNoTracking().Where(s => s.UserId == owner && s.Date >= from && s.Date <= to).OrderBy(s => s.Date).ThenBy(s => s.Slot).ToListAsync(); return Results.Ok(rows.Select(SessionView));
         });
-        api.MapGet("/active", async (HttpContext c, HubDb db) => { var owner = Access.Owner(c); var s = await db.LearningSessions.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == owner && x.ActiveSince != null); return Results.Ok(s is null ? null : SessionView(s)); });
+        api.MapGet("/active", async (HttpContext c, HubDb db) => { var owner = Access.Owner(c); var s = await db.LearningSessions.AsNoTracking().SingleOrDefaultAsync(x => x.UserId == owner && x.ActiveSince != null); return Results.Ok(new { session = s is null ? null : SessionView(s) }); });
         api.MapPost("/plan", async (LearningPlanInput input, HttpContext c, HubDb db) =>
         {
             var owner = Access.Owner(c); var (w, content, config) = await Learning.Context(db, owner); Learning.Require(input.Days is >= 1 and <= 7 && input.From >= await Today(db, owner), "Planifica entre 1 y 7 días desde hoy.");

@@ -10,6 +10,16 @@ public class LearningTests {
     static async Task<JsonElement> Get(HttpClient c,string path="")=>await c.GetFromJsonAsync<JsonElement>("/api/learning"+path);
     static async Task Ok(HttpResponseMessage r,HttpStatusCode status=HttpStatusCode.OK){Assert.True(r.StatusCode==status,$"{r.StatusCode}: {await r.Content.ReadAsStringAsync()}");}
     static async Task<int> Revision(HttpClient c)=>(await Get(c)).GetProperty("revision").GetInt32();
+    [Fact] public async Task Empty_active_timer_returns_valid_json_and_backup_sessions_are_idempotent() {
+        using var f=new Factory();await f.Seed();using var a=await f.Login("alice");using var b=await f.Login("bob");
+        Assert.Equal(JsonValueKind.Null,(await Get(a,"/active")).GetProperty("session").ValueKind);
+        var today=DateOnly.Parse((await Get(a)).GetProperty("today").GetString()!);
+        await Ok(await a.PostAsJsonAsync("/api/learning/sessions",new ManualSessionInput(Learning.Seed().Topics()[0].Id,today,25,5)),HttpStatusCode.Created);
+        var backup=(await a.GetFromJsonAsync<LearningImport>("/api/learning/export?mode=complete"))!;
+        await Ok(await b.PostAsJsonAsync("/api/learning/import/confirm",backup with{Revision=await Revision(b),Confirm=true}));
+        await Ok(await b.PostAsJsonAsync("/api/learning/import/confirm",backup with{Revision=await Revision(b),Confirm=true}));
+        Assert.Equal(1,(await Get(b,"/sessions")).GetProperty("total").GetInt32());
+    }
     [Fact] public void Catalog_is_complete_unique_acyclic_and_all_topics_have_measurable_work() {
         var seed=Learning.Seed();Learning.Validate(seed);Assert.Equal(14,seed.Areas.Count);Assert.Equal(7,seed.Projects.Count);Assert.True(seed.Topics().Count>600);Assert.All(seed.Topics(),t=>{Assert.NotEmpty(t.Objectives);Assert.NotEmpty(t.Exercises);Assert.NotEmpty(t.AssessmentCriteria);});Assert.All(seed.Projects,p=>Assert.NotEmpty(p.TopicIds));Assert.All(seed.Questions,q=>Assert.NotEmpty(q.TopicIds));
         var a=seed.Topics()[0];a.Prerequisites=[a.Id];Assert.Throws<ArgumentException>(()=>Learning.Validate(seed));
@@ -41,7 +51,7 @@ public class LearningTests {
     [Fact] public async Task Timer_survives_reload_forbids_two_active_sessions_and_preserves_partial_work() {
         using var f=new Factory();await f.Seed();using var a=await f.Login("alice");using var b=await f.Login("bob");var today=DateOnly.Parse((await Get(a)).GetProperty("today").GetString()!);var topic=Learning.Seed().Topics()[0].Id;
         var one=await a.PostAsJsonAsync("/api/learning/sessions",new ManualSessionInput(topic,today,50,10));await Ok(one,HttpStatusCode.Created);var id=(await one.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();var two=await a.PostAsJsonAsync("/api/learning/sessions",new ManualSessionInput(topic,today,50,10));var other=(await two.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-        await Ok(await a.PutAsJsonAsync($"/api/learning/sessions/{id}",new SessionInput(0,"start",null,null,null)));Assert.Equal(id,(await Get(a,"/active")).GetProperty("id").GetGuid());
+        await Ok(await a.PutAsJsonAsync($"/api/learning/sessions/{id}",new SessionInput(0,"start",null,null,null)));Assert.Equal(id,(await Get(a,"/active")).GetProperty("session").GetProperty("id").GetGuid());
         Assert.Equal(HttpStatusCode.BadRequest,(await a.PutAsJsonAsync($"/api/learning/sessions/{other}",new SessionInput(0,"start",null,null,null))).StatusCode);Assert.Equal(HttpStatusCode.NotFound,(await b.PutAsJsonAsync($"/api/learning/sessions/{id}",new SessionInput(1,"pause",null,null,null))).StatusCode);
         await Ok(await a.PutAsJsonAsync($"/api/learning/sessions/{id}",new SessionInput(1,"pause",null,null,null)));await Ok(await a.PutAsJsonAsync($"/api/learning/sessions/{id}",new SessionInput(2,"manual",null,20,5,"Avance parcial")));await Ok(await a.PutAsJsonAsync($"/api/learning/sessions/{id}",new SessionInput(3,"complete",null,null,null,"Terminé")));
         var stats=await Get(a,"/statistics");Assert.True(stats.GetProperty("weeklyMinutes").GetInt32()>=20);Assert.Equal(0,stats.GetProperty("completion").GetDouble());Assert.Equal(0,(await Get(b,"/sessions")).GetProperty("total").GetInt32());
