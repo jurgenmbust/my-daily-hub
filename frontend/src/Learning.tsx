@@ -938,6 +938,7 @@ export default function Learning({ onChanged }: { onChanged?: () => void }) {
         <span>
           <strong>{t.name}</strong>
           <small>
+            {topics.find((topic) => topic.id === t.id)?.technologyName} ·{" "}
             {t.estimatedMinutes} min · {statuses[pr.status]}
             {blocked ? " · Requisitos pendientes" : ""}
           </small>
@@ -972,14 +973,17 @@ export default function Learning({ onChanged }: { onChanged?: () => void }) {
     if (t) {
       setEditor(
         JSON.stringify(
-          exp.content.areas
-            .flatMap(
-              (a: { technologies: { modules: { topics: Topic[] }[] }[] }) =>
-                a.technologies.flatMap((te) =>
-                  te.modules.flatMap((m) => m.topics),
-                ),
-            )
-            .find((x: Topic) => x.id === t.id),
+          {
+            ...exp.content.areas
+              .flatMap(
+                (a: { technologies: { modules: { topics: Topic[] }[] }[] }) =>
+                  a.technologies.flatMap((te) =>
+                    te.modules.flatMap((m) => m.topics),
+                  ),
+              )
+              .find((x: Topic) => x.id === t.id),
+            priority: t.priority,
+          },
           null,
           2,
         ),
@@ -1763,6 +1767,20 @@ export default function Learning({ onChanged }: { onChanged?: () => void }) {
                   await artifact(...args);
                 }}
               />
+              <details>
+                <summary>Historial de simulacros</summary>
+                {allRecords
+                  .filter(
+                    (r) =>
+                      r.kind === "cert_practice" && r.value.name === cert.id,
+                  )
+                  .map((r) => (
+                    <p key={r.key}>
+                      {r.updatedAt.slice(0, 10)} · {r.value.score}% ·{" "}
+                      {r.value.notes}
+                    </p>
+                  ))}
+              </details>
               {cert.topicIds
                 .map((id) => topics.find((t) => t.id === id))
                 .filter(Boolean)
