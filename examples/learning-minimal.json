@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "mode": "content",
+  "revision": 0,
+  "content": {
+    "schemaVersion": "1.0.0",
+    "roadmapId": "professional-software-engineer",
+    "contentVersion": "custom-1",
+    "name": "Ejemplo mínimo de ampliación",
+    "areas": [{
+      "id": "example-backend", "name": "Backend", "archived": false,
+      "technologies": [{
+        "id": "example-dotnet", "name": ".NET", "archived": false,
+        "modules": [{
+          "id": "example-di-module", "name": "Dependency Injection", "archived": false,
+          "topics": [{
+            "id": "example-service-lifetimes", "name": "Service lifetimes",
+            "description": "Comparar la creación y liberación de servicios transient, scoped y singleton en una API.",
+            "priority": 0, "difficulty": 2, "estimatedMinutes": 120, "order": 1, "phase": 1,
+            "archived": false, "category": "technology", "prerequisites": [],
+            "roles": ["Backend Developer"], "tags": ["dotnet"],
+            "objectives": [{"id": "example-di-lifetime-test", "description": "Demostrar con contadores cuándo se crea cada instancia durante dos solicitudes HTTP."}],
+            "resources": [],
+            "exercises": ["Crear una API mínima con los tres lifetimes; registrar IDs de instancia en dos solicitudes y reproducir una captura incorrecta de un scoped por un singleton."],
+            "assessmentCriteria": ["Explicar los resultados con un test de integración y corregir el lifetime incompatible."]
+          }]
+        }]
+      }]
+    }],
+    "projects": [], "certifications": [], "questions": []
+  },
+  "progress": null,
+  "configuration": null,
+  "confirm": false
+}
