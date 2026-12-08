@@ -17,6 +17,27 @@ input_schema = schema["paths"]["/api/job-intake"]["post"]["requestBody"]["conten
 protocols = {"2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"}
 
 
+def platform_home():
+    """Resolve the logged-in OS user's profile even in a stripped desktop environment."""
+    if os.name == "nt":
+        import ctypes
+        buffer = ctypes.create_unicode_buffer(32768)
+        # CSIDL_PROFILE, queried from Windows for the current user; never a guessed username.
+        result = ctypes.windll.shell32.SHGetFolderPathW(None, 0x0028, None, 0, buffer)
+        if result != 0 or not buffer.value:
+            raise OSError("Cannot resolve the current user's profile.")
+        return Path(buffer.value)
+    import pwd
+    return Path(pwd.getpwuid(os.getuid()).pw_dir)
+
+
+def profile_home():
+    try:
+        return Path.home()
+    except RuntimeError:
+        return platform_home()
+
+
 def settings(environ=None, config_path=None):
     """Some desktop chat launches omit configured MCP env. Use only this exact local server entry.
 
@@ -27,13 +48,13 @@ def settings(environ=None, config_path=None):
     saved = {}
     if "HUB_URL" not in env or "HUB_JOB_INTAKE_TOKEN" not in env:
         try:
-            path = config_path or Path.home() / ".codex/config.toml"
+            path = config_path or profile_home() / ".codex/config.toml"
             with Path(path).open("rb") as stream:
                 entry = tomllib.load(stream).get("mcp_servers", {}).get("my-daily-hub-jobs", {})
             if isinstance(entry,dict) and isinstance(entry.get("args"),list) and any(isinstance(arg,str) and Path(arg).is_absolute() and Path(arg).resolve() == Path(__file__).resolve() for arg in entry["args"]):
                 values = entry.get("env", {})
                 saved = values if isinstance(values,dict) else {}
-        except (OSError, ValueError, TypeError):
+        except (OSError, ValueError, TypeError, RuntimeError, KeyError):
             pass
     return (env.get("HUB_URL", saved.get("HUB_URL", "http://192.168.100.29:8080")),
             env.get("HUB_JOB_INTAKE_TOKEN", saved.get("HUB_JOB_INTAKE_TOKEN", "")))
@@ -44,7 +65,7 @@ def handle(message):
     if method == "initialize":
         requested = message.get("params", {}).get("protocolVersion")
         return {"protocolVersion": requested if requested in protocols else "2025-11-25", "capabilities": {"tools": {}},
-            "serverInfo": {"name": "my-daily-hub-job-intake", "version": "1.1.0"}}
+            "serverInfo": {"name": "my-daily-hub-job-intake", "version": "1.1.1"}}
     if method == "ping":
         return {}
     if method == "tools/list":

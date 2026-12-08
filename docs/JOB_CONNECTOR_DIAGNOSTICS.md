@@ -8,6 +8,8 @@ Algunas instancias de chat de escritorio ejecutan el comando configurado sin tra
 
 Las variables explícitas siempre prevalecen, incluso si están vacías. Una entrada ausente, malformada o que apunta a otro adaptador no autoriza recuperar otra clave. No se escriben claves en el repositorio ni en mensajes, respuestas de herramientas o logs. La clave mantiene su propietario y alcance; no se cambian permisos ni se crean credenciales. Requiere Python 3.11 o posterior (tomllib).
 
+La versión 1.1.1 también resuelve la carpeta del usuario desde el sistema operativo cuando el cliente omite HOME/USERPROFILE/HOMEDRIVE/HOMEPATH. En Windows consulta CSIDL_PROFILE del usuario actual; en Unix consulta su registro passwd. No adivina nombres ni utiliza otro perfil. Un fallo de resolución se maneja sin terminar el transporte MCP.
+
 Después de actualizar el adaptador, reiniciar la aplicación cliente o reconectar su servidor MCP para iniciar un proceso nuevo. Cambiar un archivo no recarga módulos que ya están en memoria. La solución se aplica en el PC donde corre el conector; no necesita desplegar la web ni la API del servidor Ubuntu.
 
 ## Errores seguros
@@ -28,4 +30,4 @@ Un error no confirma guardado. Tras un timeout podría haber un resultado incier
 python3 scripts/test_job_bridge.py
 ```
 
-Las seis pruebas no usan producción: cubren framing MCP, ausencia de clave, URLs privadas/HTTPS y redirecciones, recuperación del mismo adaptador configurado, precedencia de variables, validación de campos y mensajes HTTP sin filtración de secretos.
+Las siete pruebas no usan producción: cubren framing MCP, ausencia de clave y carpeta de usuario, URLs privadas/HTTPS y redirecciones, recuperación del mismo adaptador configurado, precedencia de variables, validación de campos y mensajes HTTP sin filtración de secretos.

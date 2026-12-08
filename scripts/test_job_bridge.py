@@ -71,6 +71,17 @@ class BridgeTests(unittest.TestCase):
                 bridge.push(None,"http://127.0.0.1:9","hub_jobs_"+"0"*64,payload=data)
             network.assert_not_called()
 
+    def test_missing_profile_environment_uses_os_profile_without_crashing_transport(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home=Path(tmp)
+            config=home/".codex/config.toml"
+            config.parent.mkdir()
+            config.write_text('[mcp_servers.my-daily-hub-jobs]\nargs = '+json.dumps([str(ROOT/"scripts/job-intake-mcp.py")])+'\n[mcp_servers.my-daily-hub-jobs.env]\nHUB_URL = "http://127.0.0.1:9"\nHUB_JOB_INTAKE_TOKEN = "test-only-token"\n',encoding="utf-8")
+            with patch.object(adapter.Path,"home",side_effect=RuntimeError("Could not determine home directory.")), patch.object(adapter,"platform_home",return_value=home):
+                self.assertEqual(("http://127.0.0.1:9","test-only-token"),adapter.settings({}))
+            with patch.object(adapter.Path,"home",side_effect=RuntimeError("missing home")), patch.object(adapter,"platform_home",side_effect=OSError("unavailable")):
+                self.assertEqual("",adapter.settings({})[1])
+
     def test_corrected_schema_and_bounds_are_validated_locally(self):
         data=valid_payload();bridge.validate_payload(data)
         data["application"]["cvChanges"]=[{"section":"Skills","before":"","after":"x"*3001,"reason":"","applied":False}]
