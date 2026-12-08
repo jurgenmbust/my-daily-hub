@@ -7,6 +7,8 @@ import "./polish.css";
 import Fitness from "./Fitness";
 import Jobs from "./Jobs";
 import FitnessHome from "./FitnessHome";
+import LearningHome from "./LearningHome";
+const Learning = React.lazy(() => import("./Learning"));
 import ThemeCustomization from "./ThemeCustomization";
 import type { Palettes } from "./ThemeCustomization";
 import { savedPalettes, savePalettes } from "./palette.mjs";
@@ -526,6 +528,7 @@ export default function App() {
             "Calendar",
             "Fitness",
             "Job applications",
+            "Roadmap",
             "Settings",
           ].map((p, i) => (
             <button
@@ -543,7 +546,15 @@ export default function App() {
             >
               <Icon
                 name={
-                  ["home", "list", "calendar", "fitness", "jobs", "settings"][i]
+                  [
+                    "home",
+                    "list",
+                    "calendar",
+                    "fitness",
+                    "jobs",
+                    "list",
+                    "settings",
+                  ][i]
                 }
               />
               <span>{tr(p)}</span>
@@ -615,9 +626,11 @@ export default function App() {
                 : tr("Your plans, at your own pace.")}
             </p>
           </div>
-          {page !== "Fitness" && page !== "Job applications" && (
-            <button onClick={() => openEditor()}>{tr("＋ New task")}</button>
-          )}
+          {page !== "Fitness" &&
+            page !== "Job applications" &&
+            page !== "Roadmap" && (
+              <button onClick={() => openEditor()}>{tr("＋ New task")}</button>
+            )}
         </header>
         {error && (
           <div className="error" role="alert">
@@ -671,6 +684,10 @@ export default function App() {
                 setFitnessFocus(null);
                 setPage("Fitness");
               }}
+            />
+            <LearningHome
+              key={user.username}
+              onOpen={() => setPage("Roadmap")}
             />
             <div className="content-grid">
               <section>
@@ -949,6 +966,16 @@ export default function App() {
             language={language}
             timezone={user.timezone}
           />
+        )}
+        {page === "Roadmap" && (
+          <React.Suspense fallback={<p>Cargando roadmap…</p>}>
+            <Learning
+              key={user.username}
+              onChanged={() => {
+                load().catch((e) => setError(e.message));
+              }}
+            />
+          </React.Suspense>
         )}
         {page === "Fitness" && (
           <Fitness

@@ -35,6 +35,11 @@ public class Completion
 }
 public class HubDb(DbContextOptions<HubDb> options) : DbContext(options)
 {
+    public DbSet<LearningCatalogVersion> LearningCatalogVersions => Set<LearningCatalogVersion>();
+    public DbSet<LearningWorkspace> LearningWorkspaces => Set<LearningWorkspace>();
+    public DbSet<LearningProgress> LearningProgress => Set<LearningProgress>();
+    public DbSet<LearningSession> LearningSessions => Set<LearningSession>();
+    public DbSet<LearningRecord> LearningRecords => Set<LearningRecord>();
     public DbSet<WellnessEntry> WellnessEntries => Set<WellnessEntry>();
     public DbSet<JobApplication> JobApplications => Set<JobApplication>();
     public DbSet<JobSubmission> JobSubmissions => Set<JobSubmission>();
@@ -47,6 +52,7 @@ public class HubDb(DbContextOptions<HubDb> options) : DbContext(options)
     public DbSet<Completion> Completions => Set<Completion>();
     protected override void OnModelCreating(ModelBuilder b)
     {
+        Learning.Configure(b);
         Jobs.Configure(b);
         FitnessCodec.Configure(b);
         b.Entity<HubUser>().HasIndex(x => x.Username).IsUnique();

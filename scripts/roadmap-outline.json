@@ -1,0 +1,970 @@
+[
+  {
+    "number": 1,
+    "name": "Backend Development",
+    "technologies": [
+      {
+        "name": "C# and .NET",
+        "topics": [
+          "Modern C# language features",
+          "Object-oriented programming",
+          "Generics",
+          "Collections",
+          "LINQ",
+          "Delegates and events",
+          "Exception handling",
+          "Nullable reference types",
+          "Async and await",
+          "CancellationToken",
+          "Multithreading and concurrency",
+          "Dependency Injection",
+          "Service lifetimes",
+          "ASP.NET Core",
+          "Web API",
+          "Minimal APIs",
+          "Middleware",
+          "Filters",
+          "Model validation",
+          "Configuration management",
+          "Options pattern",
+          "Entity Framework Core",
+          "Database migrations",
+          "Query optimization",
+          "Transactions",
+          "Background Services",
+          "Hosted Services",
+          "SignalR",
+          "Authentication and authorization",
+          "Logging",
+          "API versioning",
+          "Performance optimization",
+          "Memory management",
+          "Garbage collection"
+        ]
+      },
+      {
+        "name": "PHP and Laravel",
+        "topics": [
+          "Modern PHP",
+          "Object-oriented PHP",
+          "Composer",
+          "Laravel architecture",
+          "Service Container",
+          "Service Providers",
+          "Middleware",
+          "Eloquent ORM",
+          "Relationships",
+          "Query optimization",
+          "Database migrations",
+          "Validation",
+          "Form Requests",
+          "Authentication",
+          "Authorization",
+          "Gates and Policies",
+          "Laravel Sanctum",
+          "Laravel Passport",
+          "Queues",
+          "Jobs",
+          "Events and Listeners",
+          "Notifications",
+          "Task Scheduling",
+          "Laravel Horizon",
+          "Laravel caching",
+          "API Resources",
+          "Error handling",
+          "Multi-tenancy",
+          "Performance optimization"
+        ]
+      },
+      {
+        "name": "Java and Spring Boot",
+        "topics": [
+          "Modern Java",
+          "Collections",
+          "Generics",
+          "Streams",
+          "Lambda expressions",
+          "Exception handling",
+          "Concurrency",
+          "Maven",
+          "Gradle",
+          "Spring Framework",
+          "Spring Boot",
+          "Spring MVC",
+          "Dependency Injection",
+          "REST APIs",
+          "Hibernate",
+          "Spring Data JPA",
+          "Spring Security",
+          "Bean Validation",
+          "Transactions",
+          "Spring Actuator",
+          "Configuration profiles",
+          "Background processing",
+          "Application deployment"
+        ]
+      },
+      {
+        "name": "Node.js",
+        "topics": [
+          "JavaScript runtime fundamentals",
+          "Event Loop",
+          "Asynchronous programming",
+          "Promises",
+          "Streams",
+          "npm",
+          "Express.js",
+          "NestJS",
+          "TypeScript integration",
+          "Middleware",
+          "REST APIs",
+          "Prisma",
+          "Authentication",
+          "Validation",
+          "Error handling",
+          "Background jobs",
+          "Application security",
+          "Performance optimization"
+        ]
+      },
+      {
+        "name": "Python",
+        "topics": [
+          "Python fundamentals",
+          "Collections",
+          "Object-oriented programming",
+          "Type hints",
+          "Virtual environments",
+          "Dependency management",
+          "Asyncio",
+          "FastAPI",
+          "Pydantic",
+          "SQLAlchemy",
+          "REST APIs",
+          "Background tasks",
+          "Logging",
+          "Error handling",
+          "Application packaging"
+        ]
+      },
+      {
+        "name": "API Development",
+        "topics": [
+          "REST principles",
+          "HTTP methods",
+          "HTTP status codes",
+          "OpenAPI and Swagger",
+          "API documentation",
+          "API versioning",
+          "Pagination",
+          "Filtering",
+          "Sorting",
+          "Idempotency",
+          "Rate limiting",
+          "Webhooks",
+          "GraphQL",
+          "gRPC",
+          "API gateways",
+          "Error response standards",
+          "API security",
+          "API performance"
+        ]
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "name": "Frontend Development",
+    "technologies": [
+      {
+        "name": "Angular",
+        "topics": [
+          "Angular architecture",
+          "Standalone Components",
+          "Component lifecycle",
+          "Dependency Injection",
+          "Services",
+          "Routing",
+          "Lazy loading",
+          "Route guards",
+          "HTTP Client",
+          "Interceptors",
+          "Reactive Forms",
+          "Template-driven forms",
+          "RxJS",
+          "Observables",
+          "RxJS operators",
+          "Angular Signals",
+          "Computed signals",
+          "Effects",
+          "Angular Material",
+          "NgRx",
+          "State management",
+          "Change detection",
+          "Performance optimization"
+        ]
+      },
+      {
+        "name": "React",
+        "topics": [
+          "Functional components",
+          "JSX",
+          "Props",
+          "State",
+          "Component lifecycle concepts",
+          "Hooks",
+          "useState",
+          "useEffect",
+          "useMemo",
+          "useCallback",
+          "useRef",
+          "Custom hooks",
+          "Context API",
+          "React Router",
+          "Redux Toolkit",
+          "Zustand",
+          "TanStack Query",
+          "React Hook Form",
+          "Error boundaries",
+          "Component composition",
+          "Performance optimization"
+        ]
+      },
+      {
+        "name": "Next.js",
+        "topics": [
+          "Application routing",
+          "Server Components",
+          "Client Components",
+          "Server-side rendering",
+          "Static generation",
+          "Data fetching",
+          "Caching",
+          "Authentication",
+          "Deployment"
+        ]
+      },
+      {
+        "name": "TypeScript",
+        "topics": [
+          "Interfaces",
+          "Type aliases",
+          "Generics",
+          "Utility types",
+          "Union and intersection types",
+          "Type guards",
+          "Type narrowing",
+          "Mapped types",
+          "Conditional types",
+          "Strict typing",
+          "Advanced type inference"
+        ]
+      },
+      {
+        "name": "Web development",
+        "topics": [
+          "Semantic HTML",
+          "Modern CSS",
+          "Flexbox",
+          "CSS Grid",
+          "Responsive design",
+          "Tailwind CSS",
+          "Accessibility",
+          "Web performance",
+          "Browser developer tools",
+          "Cross-browser compatibility"
+        ]
+      }
+    ]
+  },
+  {
+    "number": 3,
+    "name": "Databases",
+    "technologies": [
+      {
+        "name": "SQL Server and MySQL",
+        "topics": [
+          "Advanced SQL",
+          "Joins",
+          "Common Table Expressions",
+          "Window functions",
+          "Stored procedures",
+          "Triggers",
+          "Indexes",
+          "Execution plans",
+          "Query optimization",
+          "Transactions",
+          "Isolation levels",
+          "Deadlocks",
+          "Database locking",
+          "Backup and restoration",
+          "Database security"
+        ]
+      },
+      {
+        "name": "PostgreSQL",
+        "topics": [
+          "PostgreSQL fundamentals",
+          "Data types",
+          "JSONB",
+          "Index types",
+          "EXPLAIN ANALYZE",
+          "Views",
+          "Materialized views",
+          "Functions",
+          "Transactions",
+          "Full-text search",
+          "Performance optimization"
+        ]
+      },
+      {
+        "name": "Redis",
+        "topics": [
+          "Key-value storage",
+          "Redis data structures",
+          "TTL",
+          "Cache-aside pattern",
+          "Cache invalidation",
+          "Distributed caching",
+          "Session storage",
+          "Pub/Sub",
+          "Distributed locks",
+          "Persistence",
+          "Redis security"
+        ]
+      },
+      {
+        "name": "MongoDB",
+        "topics": [
+          "Document databases",
+          "Collections",
+          "CRUD operations",
+          "Document modeling",
+          "Aggregation Pipeline",
+          "Indexes",
+          "Replication",
+          "Transactions"
+        ]
+      },
+      {
+        "name": "Database architecture",
+        "topics": [
+          "Normalization",
+          "Denormalization",
+          "ACID",
+          "CAP theorem",
+          "Relational vs. non-relational databases",
+          "Replication",
+          "Sharding",
+          "Database migrations",
+          "Backup strategies",
+          "Data consistency"
+        ]
+      }
+    ]
+  },
+  {
+    "number": 4,
+    "name": "Cloud Computing",
+    "technologies": [
+      {
+        "name": "AWS fundamentals",
+        "topics": [
+          "AWS global infrastructure",
+          "Regions and Availability Zones",
+          "Shared Responsibility Model",
+          "IAM",
+          "Users, groups, roles, and policies",
+          "EC2",
+          "S3",
+          "EBS",
+          "VPC",
+          "Subnets",
+          "Security Groups",
+          "Route tables",
+          "Elastic Load Balancing",
+          "Auto Scaling",
+          "RDS",
+          "Route 53",
+          "CloudFront"
+        ]
+      },
+      {
+        "name": "AWS application development",
+        "topics": [
+          "AWS SDK",
+          "AWS CLI",
+          "Lambda",
+          "API Gateway",
+          "DynamoDB",
+          "SQS",
+          "SNS",
+          "EventBridge",
+          "Step Functions",
+          "Serverless architecture",
+          "AWS SAM",
+          "CloudFormation fundamentals"
+        ]
+      },
+      {
+        "name": "AWS containers",
+        "topics": [
+          "ECR",
+          "ECS",
+          "Fargate",
+          "EKS",
+          "Container deployment",
+          "Application scaling"
+        ]
+      },
+      {
+        "name": "AWS security and operations",
+        "topics": [
+          "CloudWatch",
+          "CloudTrail",
+          "KMS",
+          "Secrets Manager",
+          "Systems Manager",
+          "Cognito",
+          "AWS Budgets",
+          "Cost optimization",
+          "Least privilege",
+          "Application troubleshooting"
+        ]
+      },
+      {
+        "name": "Microsoft Azure",
+        "topics": [
+          "Azure fundamentals",
+          "App Service",
+          "Azure Functions",
+          "Azure SQL",
+          "Blob Storage",
+          "Azure Key Vault",
+          "Service Bus",
+          "Azure Monitor",
+          "Container Apps",
+          "Microsoft Entra ID"
+        ]
+      },
+      {
+        "name": "Google Cloud",
+        "topics": [
+          "Google Cloud fundamentals",
+          "IAM",
+          "Compute Engine",
+          "Cloud Run",
+          "Cloud Storage",
+          "Cloud SQL",
+          "Pub/Sub",
+          "Cloud Monitoring"
+        ]
+      }
+    ]
+  },
+  {
+    "number": 5,
+    "name": "DevOps",
+    "technologies": [
+      {
+        "name": "Docker",
+        "topics": [
+          "Containers and images",
+          "Docker CLI",
+          "Dockerfiles",
+          "Image layers",
+          "Multi-stage builds",
+          "Image optimization",
+          "Docker networking",
+          "Volumes",
+          "Environment variables",
+          "Docker Compose",
+          "Health checks",
+          "Container security",
+          "Non-root containers",
+          "Container registries",
+          "Production deployment"
+        ]
+      },
+      {
+        "name": "CI/CD",
+        "topics": [
+          "Continuous Integration",
+          "Continuous Delivery",
+          "Continuous Deployment",
+          "GitHub Actions",
+          "GitLab CI",
+          "Jenkins",
+          "Octopus Deploy",
+          "Pipeline configuration",
+          "Automated builds",
+          "Automated testing",
+          "Artifact management",
+          "Environment management",
+          "Secrets management",
+          "Deployment approvals",
+          "Rollback strategies",
+          "Blue-green deployments",
+          "Canary deployments"
+        ]
+      },
+      {
+        "name": "Terraform",
+        "topics": [
+          "Infrastructure as Code",
+          "Providers",
+          "Resources",
+          "Data sources",
+          "Variables",
+          "Outputs",
+          "Modules",
+          "State management",
+          "Remote state",
+          "State locking",
+          "Terraform plan",
+          "Terraform apply",
+          "Infrastructure lifecycle",
+          "Infrastructure security"
+        ]
+      },
+      {
+        "name": "Kubernetes",
+        "topics": [
+          "Kubernetes architecture",
+          "Pods",
+          "Deployments",
+          "ReplicaSets",
+          "Services",
+          "Ingress",
+          "ConfigMaps",
+          "Secrets",
+          "Persistent Volumes",
+          "Persistent Volume Claims",
+          "Namespaces",
+          "Resource limits",
+          "Health probes",
+          "Horizontal Pod Autoscaling",
+          "Helm",
+          "Rolling updates",
+          "Kubernetes troubleshooting"
+        ]
+      },
+      {
+        "name": "Linux",
+        "topics": [
+          "Filesystem",
+          "Permissions",
+          "Users and groups",
+          "Bash scripting",
+          "Processes",
+          "Networking",
+          "SSH",
+          "Systemd",
+          "Cron",
+          "System logs",
+          "Resource monitoring"
+        ]
+      },
+      {
+        "name": "Observability",
+        "topics": [
+          "Structured logging",
+          "Metrics",
+          "Distributed tracing",
+          "OpenTelemetry",
+          "Prometheus",
+          "Grafana",
+          "Health checks",
+          "Alerting",
+          "Incident troubleshooting"
+        ]
+      }
+    ]
+  },
+  {
+    "number": 6,
+    "name": "Automated Testing",
+    "technologies": [
+      {
+        "name": ".NET Testing",
+        "topics": [
+          "xUnit",
+          "NUnit",
+          "Moq",
+          "Assertions",
+          "Test fixtures",
+          "Dependency mocking",
+          "Parameterized tests",
+          "ASP.NET Core integration testing",
+          "WebApplicationFactory"
+        ]
+      },
+      {
+        "name": "PHP Testing",
+        "topics": [
+          "PHPUnit",
+          "Pest",
+          "Laravel Unit Tests",
+          "Laravel Feature Tests",
+          "Database testing",
+          "Mocking"
+        ]
+      },
+      {
+        "name": "Java Testing",
+        "topics": [
+          "JUnit",
+          "Mockito",
+          "Spring Boot Test",
+          "Integration testing"
+        ]
+      },
+      {
+        "name": "JavaScript Testing",
+        "topics": [
+          "Jest",
+          "Vitest",
+          "React Testing Library",
+          "Angular testing utilities",
+          "Component testing",
+          "Mocking"
+        ]
+      },
+      {
+        "name": "Python Testing",
+        "topics": [
+          "pytest",
+          "Fixtures",
+          "Parameterization",
+          "Mocking",
+          "FastAPI testing"
+        ]
+      },
+      {
+        "name": "Integration and E2E Testing",
+        "topics": [
+          "Testcontainers",
+          "Database integration tests",
+          "API integration tests",
+          "Contract testing",
+          "Playwright",
+          "Cypress"
+        ]
+      },
+      {
+        "name": "Quality practices",
+        "topics": [
+          "Test pyramid",
+          "Test-driven development",
+          "Behavior-driven development",
+          "Code coverage",
+          "Test isolation",
+          "Regression testing",
+          "SonarQube",
+          "Static analysis",
+          "Continuous testing"
+        ]
+      }
+    ]
+  },
+  {
+    "number": 7,
+    "name": "Software Architecture",
+    "technologies": [
+      {
+        "name": "Software Architecture",
+        "topics": [
+          "SOLID",
+          "DRY",
+          "KISS",
+          "YAGNI",
+          "Separation of Concerns",
+          "Dependency Inversion",
+          "Factory Pattern",
+          "Strategy Pattern",
+          "Observer Pattern",
+          "Adapter Pattern",
+          "Decorator Pattern",
+          "Repository Pattern",
+          "Unit of Work",
+          "Mediator Pattern",
+          "Clean Architecture",
+          "Hexagonal Architecture",
+          "Layered Architecture",
+          "Vertical Slice Architecture",
+          "Modular Monolith",
+          "Microservices",
+          "Domain-Driven Design",
+          "Bounded Contexts",
+          "CQRS",
+          "Event Sourcing",
+          "Event-Driven Architecture",
+          "RabbitMQ",
+          "Apache Kafka",
+          "Message delivery semantics",
+          "Retries",
+          "Dead-letter queues",
+          "Outbox Pattern",
+          "Saga Pattern",
+          "Circuit Breaker",
+          "Distributed systems",
+          "Eventual consistency",
+          "Scalability",
+          "Load balancing",
+          "High availability",
+          "Fault tolerance",
+          "System Design",
+          "Architecture trade-offs",
+          "Architecture Decision Records"
+        ]
+      }
+    ]
+  },
+  {
+    "number": 8,
+    "name": "Artificial Intelligence Engineering",
+    "technologies": [
+      {
+        "name": "Artificial Intelligence Engineering",
+        "topics": [
+          "LLM fundamentals",
+          "Tokens",
+          "Context windows",
+          "Model selection",
+          "Prompt engineering",
+          "Structured outputs",
+          "Embeddings",
+          "OpenAI API",
+          "Anthropic API",
+          "Tool calling",
+          "Streaming responses",
+          "Semantic Kernel",
+          "Microsoft Agent Framework",
+          "LangChain",
+          "LangGraph",
+          "Agentic AI",
+          "Agent workflows",
+          "Agent state management",
+          "Model Context Protocol (MCP)",
+          "MCP clients",
+          "MCP servers",
+          "Human-in-the-loop",
+          "Retrieval-Augmented Generation",
+          "Document chunking",
+          "Vector databases",
+          "pgvector",
+          "Semantic search",
+          "Hybrid search",
+          "Reranking",
+          "AI evaluations",
+          "Guardrails",
+          "Prompt injection prevention",
+          "Data privacy",
+          "Token cost optimization",
+          "AI observability",
+          "Reliable AI application design"
+        ]
+      }
+    ]
+  },
+  {
+    "number": 9,
+    "name": "Data Engineering",
+    "technologies": [
+      {
+        "name": "Data Engineering",
+        "topics": [
+          "Python for data processing",
+          "Pandas",
+          "Polars",
+          "PySpark",
+          "Apache Spark",
+          "Databricks",
+          "Delta Lake",
+          "Databricks notebooks",
+          "Databricks Jobs",
+          "Unity Catalog",
+          "ETL",
+          "ELT",
+          "Apache Airflow",
+          "dbt",
+          "Data pipelines",
+          "Data warehouses",
+          "Data lakes",
+          "Lakehouse architecture",
+          "Dimensional modeling",
+          "Star Schema",
+          "Snowflake Schema",
+          "Slowly Changing Dimensions",
+          "Data quality",
+          "Data lineage",
+          "Schema evolution",
+          "Kafka streaming",
+          "Spark Structured Streaming"
+        ]
+      }
+    ]
+  },
+  {
+    "number": 10,
+    "name": "Cybersecurity",
+    "technologies": [
+      {
+        "name": "Cybersecurity",
+        "topics": [
+          "OWASP Top 10",
+          "SQL Injection",
+          "Cross-Site Scripting",
+          "CSRF",
+          "SSRF",
+          "Broken access control",
+          "Secure input validation",
+          "Authentication",
+          "Authorization",
+          "OAuth 2.0",
+          "OpenID Connect",
+          "JWT",
+          "Role-Based Access Control",
+          "Password hashing",
+          "HTTPS",
+          "TLS",
+          "Secrets management",
+          "Dependency scanning",
+          "SAST",
+          "DAST",
+          "Container security",
+          "Cloud security",
+          "Least privilege",
+          "Encryption at rest",
+          "Encryption in transit",
+          "Security logging",
+          "Secure software development lifecycle"
+        ]
+      }
+    ]
+  },
+  {
+    "number": 11,
+    "name": "Algorithms and Data Structures",
+    "technologies": [
+      {
+        "name": "Algorithms and Data Structures",
+        "topics": [
+          "Big O notation",
+          "Time complexity",
+          "Space complexity",
+          "Arrays",
+          "Strings",
+          "Hash maps",
+          "Sets",
+          "Linked lists",
+          "Stacks",
+          "Queues",
+          "Trees",
+          "Binary Search Trees",
+          "Graphs",
+          "Heaps",
+          "Sorting",
+          "Searching",
+          "Binary search",
+          "Recursion",
+          "Breadth-first search",
+          "Depth-first search",
+          "Dynamic programming",
+          "Greedy algorithms",
+          "Backtracking",
+          "Two pointers",
+          "Sliding window",
+          "Coding interview patterns",
+          "Problem-solving strategies"
+        ]
+      }
+    ]
+  },
+  {
+    "number": 12,
+    "name": "Technical English",
+    "technologies": [
+      {
+        "name": "Technical English",
+        "topics": [
+          "Technical vocabulary",
+          "Software architecture vocabulary",
+          "Cloud vocabulary",
+          "Backend vocabulary",
+          "DevOps vocabulary",
+          "Technical documentation",
+          "Professional emails",
+          "Daily standups",
+          "Technical meetings",
+          "Explaining architecture",
+          "Explaining code",
+          "Explaining technical decisions",
+          "Discussing trade-offs",
+          "Providing feedback",
+          "Behavioral interviews",
+          "Technical interviews",
+          "STAR method",
+          "Speaking fluency",
+          "Pronunciation",
+          "Listening comprehension"
+        ]
+      }
+    ]
+  },
+  {
+    "number": 13,
+    "name": "Interview Preparation",
+    "technologies": [
+      {
+        "name": "Interview Preparation",
+        "topics": [
+          "Professional introduction",
+          "Tell me about yourself",
+          "Behavioral questions",
+          "STAR method",
+          "Ownership",
+          "Conflict resolution",
+          "Production incidents",
+          "Technical decision-making",
+          "C# interview questions",
+          ".NET interview questions",
+          "Laravel interview questions",
+          "Angular interview questions",
+          "React interview questions",
+          "SQL interview questions",
+          "Cloud interview questions",
+          "DevOps interview questions",
+          "AI engineering interview questions",
+          "Live coding",
+          "Debugging challenges",
+          "System Design interviews",
+          "Architecture discussions",
+          "Portfolio presentations",
+          "Mock interviews",
+          "CV preparation",
+          "LinkedIn optimization"
+        ]
+      }
+    ]
+  },
+  {
+    "number": 14,
+    "name": "Certifications",
+    "technologies": [
+      {
+        "name": "Certifications",
+        "topics": [
+          "AWS Certified Developer Associate",
+          "AWS Certified Solutions Architect Associate",
+          "HashiCorp Terraform Associate",
+          "GitHub Actions",
+          "Certified Kubernetes Application Developer (CKAD)",
+          "GitHub Copilot",
+          "Relevant AI development certifications",
+          "Relevant Microsoft Azure development certifications"
+        ]
+      }
+    ]
+  }
+]

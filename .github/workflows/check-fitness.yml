@@ -95,3 +95,4 @@ jobs:
           curl --fail --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:5088/api/health
           python3 scripts/jobs-proxy-smoke.py
           python3 scripts/wellness-smoke.py
+          python3 scripts/learning-smoke.py
