@@ -21,6 +21,7 @@ export type FitnessEvent = {
   status: string;
   sessionId: string | null;
   canStart: boolean;
+  archived?: boolean;
 };
 type Exercise = {
   id: string;
@@ -65,7 +66,12 @@ export type Version = {
   effectiveFrom: string;
   document: Document;
 };
-type Plan = { id: string; externalId: string; versions: Version[] };
+type Plan = {
+  id: string;
+  externalId: string;
+  archived: boolean;
+  versions: Version[];
+};
 type Actual = {
   exerciseId: string;
   set: number;
@@ -185,6 +191,8 @@ const es: Record<string, string> = {
   Workout: "Entrenamiento",
   Overview: "Resumen",
   "My plans": "Mis planes",
+  "This plan is archived. Restore it before starting a new workout.":
+    "Este plan está archivado. Restáuralo antes de iniciar un entrenamiento nuevo.",
   "Weekly schedule": "Agenda semanal",
   History: "Historial",
   "Import Workout Plan": "Importar plan de entrenamiento",
@@ -342,24 +350,13 @@ export default function Fitness({
     action(load);
   }, [monday]);
   useEffect(() => {
-    if (!focus || handledFocus.current === focus.planId + focus.date) return;
+    if (!focus || !loaded || handledFocus.current === focus.planId + focus.date)
+      return;
+    handledFocus.current = focus.planId + focus.date;
     setAnchor(focus.date);
     setTab("Weekly schedule");
-    if (focus.sessionId) {
-      handledFocus.current = focus.planId + focus.date;
-      action(async () =>
-        setSession(await api("/fitness/sessions/" + focus.sessionId)),
-      );
-    } else {
-      const version = plans
-        .find((p) => p.id === focus.planId)
-        ?.versions.find((v) => v.id === focus.versionId);
-      if (version) {
-        handledFocus.current = focus.planId + focus.date;
-        setSelected(version);
-      }
-    }
-  }, [focus, plans]);
+    action(() => openEvent(focus));
+  }, [focus, loaded]);
   function exerciseName(
     planId: string,
     exerciseId: string,
@@ -444,6 +441,197 @@ export default function Fitness({
       </details>
     );
   }
+  function sessionEditor() {
+    if (!session) return null;
+    return (
+      <>
+        <h2>
+          {session.planned.title} · {formatDate(session.date)}
+        </h2>
+        <p>{tr(session.status)}</p>
+        <p className="muted">
+          {tr(
+            session.status === "in_progress"
+              ? "Unknown values are left blank. Planned values are never saved as actual performance."
+              : "Finished sessions are read-only.",
+          )}
+        </p>
+        {session.planned.exercises.map((e) => (
+          <article className="fitness-exercise" key={e.id}>
+            <h3>{e.name}</h3>
+            <ExerciseGuide exercise={e} language={language} />
+            <p>
+              {tr("Planned")}: {e.sets} × {range(e.repetitions)} ·{" "}
+              {formatDurationRange(e.duration_seconds, language)} ·{" "}
+              {e.suggested_weight?.value ?? "—"} {e.suggested_weight?.unit}{" "}
+              {e.per_side ? tr("Per side") : ""}
+            </p>
+            {e.notes && <ReadableData text={e.notes} language={language} />}
+            {session.status === "in_progress" && (
+              <button
+                type="button"
+                className="quiet"
+                onClick={() =>
+                  setSession({
+                    ...session,
+                    sets: allSets(session).map((x) =>
+                      x.exerciseId === e.id && !x.completed
+                        ? { ...x, skipped: true }
+                        : x,
+                    ),
+                  })
+                }
+              >
+                {tr("Skip exercise")}
+              </button>
+            )}
+            {allSets(session)
+              .filter((x) => x.exerciseId === e.id)
+              .map((x) => (
+                <fieldset
+                  className="fitness-set"
+                  key={x.set}
+                  disabled={session.status !== "in_progress" || busy}
+                >
+                  <legend>
+                    {tr("Set")} {x.set}
+                  </legend>
+                  <label className="inline">
+                    <input
+                      type="checkbox"
+                      checked={x.completed}
+                      onChange={(ev) =>
+                        changeSet(e.id, x.set, {
+                          completed: ev.target.checked,
+                          skipped: false,
+                        })
+                      }
+                    />
+                    {tr("Complete")}
+                  </label>
+                  <label className="inline">
+                    <input
+                      type="checkbox"
+                      checked={x.skipped}
+                      onChange={(ev) =>
+                        changeSet(e.id, x.set, {
+                          skipped: ev.target.checked,
+                          completed: false,
+                        })
+                      }
+                    />
+                    {tr("skipped")}
+                  </label>
+                  <label>
+                    {tr("Repetitions")}
+                    <input
+                      type="number"
+                      min="0"
+                      max="10000"
+                      value={x.repetitions ?? ""}
+                      onChange={(ev) =>
+                        changeSet(e.id, x.set, {
+                          repetitions:
+                            ev.target.value === ""
+                              ? null
+                              : Number(ev.target.value),
+                        })
+                      }
+                    />
+                  </label>
+                  <label>
+                    {tr("Weight")}
+                    <input
+                      type="number"
+                      min="0"
+                      max="10000"
+                      step="0.1"
+                      value={x.weight ?? ""}
+                      onChange={(ev) =>
+                        changeSet(e.id, x.set, {
+                          weight:
+                            ev.target.value === ""
+                              ? null
+                              : Number(ev.target.value),
+                        })
+                      }
+                    />
+                  </label>
+                  <label>
+                    kg / lb
+                    <select
+                      value={x.unit || "kg"}
+                      onChange={(ev) =>
+                        changeSet(e.id, x.set, { unit: ev.target.value })
+                      }
+                    >
+                      <option>kg</option>
+                      <option>lb</option>
+                    </select>
+                  </label>
+                  <DurationInput
+                    value={x.durationSeconds}
+                    language={language}
+                    onChange={(durationSeconds) =>
+                      changeSet(e.id, x.set, { durationSeconds })
+                    }
+                  />
+                  <label className="fitness-set-notes">
+                    {tr("Notes")}
+                    <input
+                      maxLength={2000}
+                      value={x.notes || ""}
+                      onChange={(ev) =>
+                        changeSet(e.id, x.set, { notes: ev.target.value })
+                      }
+                    />
+                  </label>
+                </fieldset>
+              ))}
+          </article>
+        ))}
+        <label>
+          {tr("Notes")}
+          <textarea
+            maxLength={10000}
+            disabled={session.status !== "in_progress" || busy}
+            value={session.notes}
+            onChange={(e) => setSession({ ...session, notes: e.target.value })}
+          />
+        </label>
+        {session.status === "in_progress" && (
+          <div className="fitness-actions">
+            <button
+              disabled={busy}
+              onClick={() => action(() => saveSession("in_progress"))}
+            >
+              {tr("Save progress")}
+            </button>
+            <button
+              disabled={busy}
+              onClick={() => action(() => saveSession("completed"))}
+            >
+              {tr("Finish session")}
+            </button>
+            <button
+              className="quiet danger"
+              disabled={busy}
+              onClick={() => {
+                if (
+                  confirm(
+                    tr("Skip the remaining exercises and finish this session?"),
+                  )
+                )
+                  action(() => saveSession("skipped"));
+              }}
+            >
+              {tr("Skip workout")}
+            </button>
+          </div>
+        )}
+      </>
+    );
+  }
   function planDetails(
     v: Version | { document: Document; effectiveFrom: string },
   ) {
@@ -476,6 +664,7 @@ export default function Fitness({
         <PlanTabs
           key={p.external_id + p.version + v.effectiveFrom}
           language={language}
+          initialTab={session ? 2 : 0}
           general={
             <>
               <p>{p.description}</p>
@@ -498,39 +687,77 @@ export default function Fitness({
             )
           }
           routine={
-            <>
-              {p.strength_clearance_pending && (
-                <p className="clearance-note" role="note">
-                  {language === "es"
-                    ? "Rutina temporal activa. Las propuestas de fuerza siguen pendientes de valoración específica."
-                    : "Temporary routine active. Strength proposals still await specific clearance."}
-                </p>
-              )}
-              <p>
-                {tr("General rest (seconds)")}: {p.general_rest_seconds ?? "—"}
-              </p>
-              {(p.strength_clearance_pending
-                ? p.temporary_days || []
-                : p.days
-              ).map((d) => (
-                <React.Fragment key={d.weekday}>{dayDetails(d)}</React.Fragment>
-              ))}
-              {p.strength_clearance_pending && (
-                <details className="fitness-pending">
-                  <summary>
+            session && "id" in v && session.versionId === v.id ? (
+              sessionEditor()
+            ) : (
+              <>
+                {p.strength_clearance_pending && (
+                  <p className="clearance-note" role="note">
                     {language === "es"
-                      ? "Rutinas propuestas de fuerza · pendientes, no activas"
-                      : "Proposed strength routines · pending, not active"}
-                  </summary>
-                  {p.days.map((d) => (
-                    <React.Fragment key={d.weekday}>
-                      {dayDetails(d)}
-                    </React.Fragment>
-                  ))}
-                </details>
-              )}
-              {activation}
-            </>
+                      ? "Rutina temporal activa. Las propuestas de fuerza siguen pendientes de valoración específica."
+                      : "Temporary routine active. Strength proposals still await specific clearance."}
+                  </p>
+                )}
+                {"id" in v &&
+                  events
+                    .filter(
+                      (e) =>
+                        e.planId === v.planId &&
+                        e.versionId === v.id &&
+                        e.date === today &&
+                        e.status !== "rest",
+                    )
+                    .map((e) => (
+                      <div className="fitness-panel" key={e.planId}>
+                        <h3>
+                          {language === "es"
+                            ? "Rutina de hoy"
+                            : "Today’s workout"}
+                          : {e.title}
+                        </h3>
+                        <button
+                          disabled={busy}
+                          onClick={() => action(() => openEvent(e))}
+                        >
+                          {tr(
+                            e.sessionId
+                              ? e.status === "in_progress"
+                                ? "Resume Workout"
+                                : "View session"
+                              : "Start Workout",
+                          )}
+                        </button>
+                      </div>
+                    ))}
+                <p>
+                  {tr("General rest (seconds)")}:{" "}
+                  {p.general_rest_seconds ?? "—"}
+                </p>
+                {(p.strength_clearance_pending
+                  ? p.temporary_days || []
+                  : p.days
+                ).map((d) => (
+                  <React.Fragment key={d.weekday}>
+                    {dayDetails(d)}
+                  </React.Fragment>
+                ))}
+                {p.strength_clearance_pending && (
+                  <details className="fitness-pending">
+                    <summary>
+                      {language === "es"
+                        ? "Rutinas propuestas de fuerza · pendientes, no activas"
+                        : "Proposed strength routines · pending, not active"}
+                    </summary>
+                    {p.days.map((d) => (
+                      <React.Fragment key={d.weekday}>
+                        {dayDetails(d)}
+                      </React.Fragment>
+                    ))}
+                  </details>
+                )}
+                {activation}
+              </>
+            )
           }
         />
       </>
@@ -538,6 +765,7 @@ export default function Fitness({
   }
 
   async function openEvent(e: FitnessEvent) {
+    setSelected(null);
     if (e.sessionId) {
       setSession(await api("/fitness/sessions/" + e.sessionId));
       return;
@@ -688,7 +916,11 @@ export default function Fitness({
         </>
       </nav>
       {tab === "Nutrition & tracking" && (
-        <Wellness plans={plans} language={language} timezone={timezone} />
+        <Wellness
+          plans={plans.filter((p) => !p.archived)}
+          language={language}
+          timezone={timezone}
+        />
       )}
       {error && (
         <p className="error" role="alert">
@@ -813,194 +1045,15 @@ export default function Fitness({
           >
             {tr("Back")}
           </button>
-          <h2>
-            {session.planned.title} · {formatDate(session.date)}
-          </h2>
-          <p>{tr(session.status)}</p>
-          <p className="muted">
-            {tr(
-              session.status === "in_progress"
-                ? "Unknown values are left blank. Planned values are never saved as actual performance."
-                : "Finished sessions are read-only.",
-            )}
-          </p>
-          {session.planned.exercises.map((e) => (
-            <article className="fitness-exercise" key={e.id}>
-              <h3>{e.name}</h3>
-              <ExerciseGuide exercise={e} language={language} />
-              <p>
-                {tr("Planned")}: {e.sets} × {range(e.repetitions)} ·{" "}
-                {formatDurationRange(e.duration_seconds, language)} ·{" "}
-                {e.suggested_weight?.value ?? "—"} {e.suggested_weight?.unit}{" "}
-                {e.per_side ? tr("Per side") : ""}
-              </p>
-              {e.notes && <ReadableData text={e.notes} language={language} />}
-              {session.status === "in_progress" && (
-                <button
-                  type="button"
-                  className="quiet"
-                  onClick={() =>
-                    setSession({
-                      ...session,
-                      sets: allSets(session).map((x) =>
-                        x.exerciseId === e.id && !x.completed
-                          ? { ...x, skipped: true }
-                          : x,
-                      ),
-                    })
-                  }
-                >
-                  {tr("Skip exercise")}
-                </button>
-              )}
-              {allSets(session)
-                .filter((x) => x.exerciseId === e.id)
-                .map((x) => (
-                  <fieldset
-                    className="fitness-set"
-                    key={x.set}
-                    disabled={session.status !== "in_progress" || busy}
-                  >
-                    <legend>
-                      {tr("Set")} {x.set}
-                    </legend>
-                    <label className="inline">
-                      <input
-                        type="checkbox"
-                        checked={x.completed}
-                        onChange={(ev) =>
-                          changeSet(e.id, x.set, {
-                            completed: ev.target.checked,
-                            skipped: false,
-                          })
-                        }
-                      />
-                      {tr("Complete")}
-                    </label>
-                    <label className="inline">
-                      <input
-                        type="checkbox"
-                        checked={x.skipped}
-                        onChange={(ev) =>
-                          changeSet(e.id, x.set, {
-                            skipped: ev.target.checked,
-                            completed: false,
-                          })
-                        }
-                      />
-                      {tr("skipped")}
-                    </label>
-                    <label>
-                      {tr("Repetitions")}
-                      <input
-                        type="number"
-                        min="0"
-                        max="10000"
-                        value={x.repetitions ?? ""}
-                        onChange={(ev) =>
-                          changeSet(e.id, x.set, {
-                            repetitions:
-                              ev.target.value === ""
-                                ? null
-                                : Number(ev.target.value),
-                          })
-                        }
-                      />
-                    </label>
-                    <label>
-                      {tr("Weight")}
-                      <input
-                        type="number"
-                        min="0"
-                        max="10000"
-                        step="0.1"
-                        value={x.weight ?? ""}
-                        onChange={(ev) =>
-                          changeSet(e.id, x.set, {
-                            weight:
-                              ev.target.value === ""
-                                ? null
-                                : Number(ev.target.value),
-                          })
-                        }
-                      />
-                    </label>
-                    <label>
-                      kg / lb
-                      <select
-                        value={x.unit || "kg"}
-                        onChange={(ev) =>
-                          changeSet(e.id, x.set, { unit: ev.target.value })
-                        }
-                      >
-                        <option>kg</option>
-                        <option>lb</option>
-                      </select>
-                    </label>
-                    <DurationInput
-                      value={x.durationSeconds}
-                      language={language}
-                      onChange={(durationSeconds) =>
-                        changeSet(e.id, x.set, { durationSeconds })
-                      }
-                    />
-                    <label className="fitness-set-notes">
-                      {tr("Notes")}
-                      <input
-                        maxLength={2000}
-                        value={x.notes || ""}
-                        onChange={(ev) =>
-                          changeSet(e.id, x.set, { notes: ev.target.value })
-                        }
-                      />
-                    </label>
-                  </fieldset>
-                ))}
-            </article>
-          ))}
-          <label>
-            {tr("Notes")}
-            <textarea
-              maxLength={10000}
-              disabled={session.status !== "in_progress" || busy}
-              value={session.notes}
-              onChange={(e) =>
-                setSession({ ...session, notes: e.target.value })
-              }
-            />
-          </label>
-          {session.status === "in_progress" && (
-            <div className="fitness-actions">
-              <button
-                disabled={busy}
-                onClick={() => action(() => saveSession("in_progress"))}
-              >
-                {tr("Save progress")}
-              </button>
-              <button
-                disabled={busy}
-                onClick={() => action(() => saveSession("completed"))}
-              >
-                {tr("Finish session")}
-              </button>
-              <button
-                className="quiet danger"
-                disabled={busy}
-                onClick={() => {
-                  if (
-                    confirm(
-                      tr(
-                        "Skip the remaining exercises and finish this session?",
-                      ),
-                    )
-                  )
-                    action(() => saveSession("skipped"));
-                }}
-              >
-                {tr("Skip workout")}
-              </button>
-            </div>
-          )}
+          {plans
+            .flatMap((p) => p.versions)
+            .find((v) => v.id === session.versionId)
+            ? planDetails(
+                plans
+                  .flatMap((p) => p.versions)
+                  .find((v) => v.id === session.versionId)!,
+              )
+            : sessionEditor()}
         </section>
       )}
       {!selected && !session && loaded && (
@@ -1107,6 +1160,45 @@ export default function Fitness({
             plans.map((p) => (
               <article className="fitness-panel" key={p.id}>
                 <h3>{p.versions[0]?.document.plan.name}</h3>
+                <p>
+                  {p.archived
+                    ? language === "es"
+                      ? "Archivado · historial conservado"
+                      : "Archived · history preserved"
+                    : language === "es"
+                      ? "Activo en tu agenda"
+                      : "Active in your schedule"}
+                </p>
+                <button
+                  className="quiet"
+                  disabled={busy}
+                  onClick={() => {
+                    if (
+                      !p.archived &&
+                      !confirm(
+                        language === "es"
+                          ? "¿Archivar este plan? Dejará de programar entrenamientos nuevos. Podrás terminar sesiones iniciadas y conservarás todo el historial."
+                          : "Archive this plan? New workouts will no longer be scheduled. Existing sessions and history remain available.",
+                      )
+                    )
+                      return;
+                    action(async () => {
+                      await api(`/fitness/plans/${p.id}/archive`, "PUT", {
+                        archived: !p.archived,
+                      });
+                      await load();
+                      onSaved();
+                    });
+                  }}
+                >
+                  {p.archived
+                    ? language === "es"
+                      ? "Restaurar plan"
+                      : "Restore plan"
+                    : language === "es"
+                      ? "Archivar plan anterior"
+                      : "Archive plan"}
+                </button>
                 <small>{p.externalId}</small>
                 <div className="fitness-actions">
                   {p.versions.map((v) => (

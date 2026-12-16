@@ -31,12 +31,22 @@ public static class FitnessEndpoints
             var owner = Access.Owner(c);
             var plans = await db.FitnessPlans.AsNoTracking().Where(x => x.UserId == owner).OrderBy(x => x.CreatedAt).ToListAsync();
             var versions = await db.FitnessVersions.AsNoTracking().Where(x => x.UserId == owner).OrderByDescending(x => x.ImportedAt).ToListAsync();
-            return Results.Ok(plans.Select(p => new { p.Id, p.ExternalId, versions = versions.Where(v => v.PlanId == p.Id).Select(VersionView) }));
+            return Results.Ok(plans.Select(p => new { p.Id, p.ExternalId, p.Archived, versions = versions.Where(v => v.PlanId == p.Id).Select(VersionView) }));
         });
         api.MapGet("/plans/{id:guid}", async (Guid id, HttpContext c, HubDb db) =>
         {
             var owner = Access.Owner(c); var p = await db.FitnessPlans.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.UserId == owner);
-            return p is null ? Results.NotFound() : Results.Ok(new { p.Id, p.ExternalId, versions = (await db.FitnessVersions.AsNoTracking().Where(v => v.PlanId == id && v.UserId == owner).OrderByDescending(v => v.ImportedAt).ToListAsync()).Select(VersionView) });
+            return p is null ? Results.NotFound() : Results.Ok(new { p.Id, p.ExternalId, p.Archived, versions = (await db.FitnessVersions.AsNoTracking().Where(v => v.PlanId == id && v.UserId == owner).OrderByDescending(v => v.ImportedAt).ToListAsync()).Select(VersionView) });
+        });
+        api.MapPut("/plans/{id:guid}/archive", async (Guid id, ArchiveFitnessPlan input, HttpContext c, HubDb db) =>
+        {
+            var owner = Access.Owner(c);
+            var plan = await db.FitnessPlans.SingleOrDefaultAsync(x => x.Id == id && x.UserId == owner);
+            if (plan is null) return Results.NotFound();
+            plan.Archived = input.Archived;
+            plan.Revision++;
+            await db.SaveChangesAsync();
+            return Results.NoContent();
         });
         api.MapPost("/import/preview", async (HttpContext c, HubDb db) =>
         {
@@ -83,6 +93,7 @@ public static class FitnessEndpoints
             var owner = Access.Owner(c);
             var versions = await db.FitnessVersions.AsNoTracking().Where(x => x.UserId == owner && x.EffectiveFrom <= to).ToListAsync();
             var sessions = await db.FitnessSessions.AsNoTracking().Where(x => x.UserId == owner && x.Date >= from && x.Date <= to).ToListAsync();
+            var archived = await db.FitnessPlans.AsNoTracking().Where(x => x.UserId == owner && x.Archived).Select(x => x.Id).ToListAsync();
             var events = new List<object>();
             foreach (var group in versions.GroupBy(x => x.PlanId))
             for (var date = from; date <= to; date = date.AddDays(1))
@@ -92,9 +103,10 @@ public static class FitnessEndpoints
                 var p = JsonSerializer.Deserialize<WorkoutImport>(v.Document, FitnessCodec.Json)!.Plan!;
                 var day = FitnessCodec.ActiveDays(p).SingleOrDefault(x => x.Weekday == FitnessCodec.Weekday(date));
                 var session = sessions.SingleOrDefault(x => x.PlanId == group.Key && x.Date == date);
+                if (archived.Contains(group.Key) && session is null) continue;
                 var rest = day is null || day.Exercises!.Count == 0;
                 var status = session?.Status ?? (rest ? "rest" : date < FitnessCodec.Today(p.Timezone!) ? "missed" : "scheduled");
-                events.Add(new { planId = group.Key, versionId = session?.VersionId ?? v.Id, date, planName = p.Name, title = session is null ? day?.Title ?? p.Name : JsonSerializer.Deserialize<WorkoutDay>(session.Planned, FitnessCodec.Json)?.Title, status, sessionId = session?.Id, canStart = !rest && date == FitnessCodec.Today(p.Timezone!) });
+                events.Add(new { planId = group.Key, versionId = session?.VersionId ?? v.Id, date, planName = p.Name, title = session is null ? day?.Title ?? p.Name : JsonSerializer.Deserialize<WorkoutDay>(session.Planned, FitnessCodec.Json)?.Title, status, sessionId = session?.Id, archived = archived.Contains(group.Key), canStart = !archived.Contains(group.Key) && !rest && date == FitnessCodec.Today(p.Timezone!) });
             }
             return Results.Ok(events);
         });
@@ -104,6 +116,7 @@ public static class FitnessEndpoints
             if (!await db.FitnessPlans.AnyAsync(x => x.Id == input.PlanId && x.UserId == owner)) return Results.NotFound();
             var existing = await db.FitnessSessions.SingleOrDefaultAsync(x => x.PlanId == input.PlanId && x.UserId == owner && x.Date == input.Date);
             if (existing is not null) return Results.Ok(SessionView(existing));
+            if (await db.FitnessPlans.AnyAsync(x => x.Id == input.PlanId && x.UserId == owner && x.Archived)) return Results.Conflict(new { detail = "This plan is archived. Restore it before starting a new workout." });
             var v = await db.FitnessVersions.Where(x => x.PlanId == input.PlanId && x.UserId == owner && x.EffectiveFrom <= input.Date).OrderByDescending(x => x.EffectiveFrom).ThenByDescending(x => x.ImportedAt).FirstOrDefaultAsync();
             if (v is null) return Results.BadRequest(new { detail = "No plan version is scheduled for this date." });
             var p = JsonSerializer.Deserialize<WorkoutImport>(v.Document, FitnessCodec.Json)!.Plan!;

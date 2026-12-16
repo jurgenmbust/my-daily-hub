@@ -1,3 +1,4 @@
+import usePage from "./usePage";
 import React, { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import type { User, Task, RecordDay, Draft } from "./types";
@@ -119,7 +120,6 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
-    [page, setPage] = useState("Today"),
     [tasks, setTasks] = useState<Task[]>([]),
     [records, setRecords] = useState<RecordDay[]>([]),
     [selected, setSelected] = useState(""),
@@ -127,6 +127,7 @@ export default function App() {
     [editor, setEditor] = useState<Draft | null>(null),
     [editId, setEditId] = useState<string | null>(null),
     [busy, setBusy] = useState(false);
+  const [page, setPage] = usePage();
   const [mobileNav, setMobileNav] = useState(false);
   const mobileNavRef = useRef<HTMLButtonElement>(null);
   const mainRef = useRef<HTMLElement>(null);

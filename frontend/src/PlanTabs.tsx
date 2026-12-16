@@ -5,13 +5,15 @@ export default function PlanTabs({
   general,
   nutrition,
   routine,
+  initialTab = 0,
 }: {
   language: string;
   general: ReactNode;
   nutrition: ReactNode;
   routine: ReactNode;
+  initialTab?: number;
 }) {
-  const [active, setActive] = useState(0),
+  const [active, setActive] = useState(initialTab),
     id = useId(),
     refs = useRef<(HTMLButtonElement | null)[]>([]);
   const labels =
