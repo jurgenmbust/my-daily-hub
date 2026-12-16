@@ -23,10 +23,20 @@ export default function FitnessHome({
     );
   const week = events.filter(
       (e) =>
-        e.date >= monday && e.date <= shift(monday, 6) && e.status !== "rest",
+        e.date >= monday &&
+        e.date <= shift(monday, 6) &&
+        e.status !== "rest" &&
+        !e.archived,
     ),
     done = week.filter((e) => e.status === "completed").length;
-  const daily = events.filter((e) => e.date === today);
+  const daily = events.filter((e) => e.date === today && !e.archived);
+  const previous = events.filter(
+    (e) =>
+      e.archived &&
+      e.sessionId &&
+      e.status === "in_progress" &&
+      e.date <= today,
+  );
   return (
     <section
       className="home-fitness"
@@ -100,6 +110,35 @@ export default function FitnessHome({
                 ? "No tienes entrenamientos programados para hoy. Puedes consultar o importar tus planes en Fitness."
                 : "No workouts scheduled today. Browse or import your plans in Fitness."}
             </p>
+          )}
+          {previous.length > 0 && (
+            <div className="home-fitness-list">
+              <h3>
+                {es
+                  ? "Sesiones pendientes de planes archivados"
+                  : "Unfinished sessions from archived plans"}
+              </h3>
+              <p className="muted">
+                {es
+                  ? "Son registros anteriores, no entrenamientos nuevos para hoy."
+                  : "These are existing records, not new workouts for today."}
+              </p>
+              {previous.map((e) => (
+                <article key={e.sessionId}>
+                  <div>
+                    <small>
+                      {e.planName} · {e.date}
+                    </small>
+                    <h3>{e.title}</h3>
+                  </div>
+                  <button onClick={() => onOpen(e)}>
+                    {es
+                      ? "Revisar sesión pendiente"
+                      : "Review unfinished session"}
+                  </button>
+                </article>
+              ))}
+            </div>
           )}
         </>
       )}

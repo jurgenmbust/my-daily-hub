@@ -25,6 +25,31 @@ public class FitnessTests
         return await saved.Content.ReadFromJsonAsync<JsonElement>();
     }
     [Fact]
+    public async Task Archived_plans_stop_scheduling_but_keep_existing_sessions_and_owner_controls()
+    {
+        using var f = new Factory(); await f.Seed();
+        using var alice = await f.Login("alice"); using var bob = await f.Login("bob");
+        var version = await Import(alice, Document()); var plan = version.GetProperty("planId").GetGuid();
+        var today = FitnessCodec.Today("America/Costa_Rica");
+        var started = await alice.PostAsJsonAsync("/api/fitness/sessions", new { planId = plan, date = today });
+        var session = await started.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(HttpStatusCode.NotFound, (await bob.PutAsJsonAsync($"/api/fitness/plans/{plan}/archive", new { archived = true })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await alice.PutAsJsonAsync($"/api/fitness/plans/{plan}/archive", new { archived = true })).StatusCode);
+        var schedule = await alice.GetFromJsonAsync<JsonElement>($"/api/fitness/schedule?from={today:yyyy-MM-dd}&to={today.AddDays(6):yyyy-MM-dd}");
+        Assert.Equal(1, schedule.GetArrayLength());
+        Assert.Equal(session.GetProperty("id").GetGuid(), schedule[0].GetProperty("sessionId").GetGuid());
+        Assert.Equal(HttpStatusCode.OK, (await alice.PostAsJsonAsync("/api/fitness/sessions", new { planId = plan, date = today })).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await alice.PostAsJsonAsync("/api/fitness/sessions", new { planId = plan, date = today.AddDays(1) })).StatusCode);
+        var sets = new[] { new ActualSet("squat", 1, true, false, 10, 10, "kg", null, null), new ActualSet("squat", 2, true, false, 10, 10, "kg", null, null) };
+        Assert.Equal(HttpStatusCode.OK, (await alice.PutAsJsonAsync("/api/fitness/sessions/" + session.GetProperty("id").GetGuid(), new { revision = session.GetProperty("revision").GetInt32(), status = "completed", notes = "", sets })).StatusCode);
+        var plans = await alice.GetFromJsonAsync<JsonElement>("/api/fitness/plans");
+        Assert.True(plans[0].GetProperty("archived").GetBoolean());
+        Assert.Equal(HttpStatusCode.NoContent, (await alice.PutAsJsonAsync($"/api/fitness/plans/{plan}/archive", new { archived = false })).StatusCode);
+        schedule = await alice.GetFromJsonAsync<JsonElement>($"/api/fitness/schedule?from={today:yyyy-MM-dd}&to={today.AddDays(6):yyyy-MM-dd}");
+        Assert.Equal(7, schedule.GetArrayLength());
+        Assert.Equal("completed", schedule[0].GetProperty("status").GetString());
+    }
+    [Fact]
     public void Import_validates_schema_optional_nulls_and_limits()
     {
         var valid = Document(); var input = FitnessCodec.Parse(valid, "America/Costa_Rica");

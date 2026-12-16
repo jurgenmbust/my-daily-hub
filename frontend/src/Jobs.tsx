@@ -148,8 +148,24 @@ export default function Jobs({
     [keyName, setKeyName] = useState("CV ATS"),
     [token, setToken] = useState("");
   useEffect(() => {
+    const refreshList = () => {
+      if (document.visibilityState === "visible")
+        setRefresh((value) => value + 1);
+    };
+    const timer = window.setInterval(refreshList, 10_000);
+    window.addEventListener("focus", refreshList);
+    window.addEventListener("online", refreshList);
+    document.addEventListener("visibilitychange", refreshList);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshList);
+      window.removeEventListener("online", refreshList);
+      document.removeEventListener("visibilitychange", refreshList);
+    };
+  }, []);
+  useEffect(() => {
     let live = true;
-    setLoading(true);
+    if (refresh === 0) setLoading(true);
     const params = new URLSearchParams({
       q: query,
       page: String(page),

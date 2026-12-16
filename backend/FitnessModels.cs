@@ -11,6 +11,7 @@ public class FitnessPlan
     public Guid UserId { get; set; }
     public string ExternalId { get; set; } = "";
     public int Revision { get; set; }
+    public bool Archived { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 public class FitnessVersion
@@ -176,3 +177,5 @@ public static class FitnessCodec
         b.Entity<FitnessSession>().HasOne<FitnessVersion>().WithMany().HasForeignKey(x => new { x.VersionId, x.PlanId, x.UserId }).HasPrincipalKey(x => new { x.Id, x.PlanId, x.UserId }).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+public record ArchiveFitnessPlan(bool Archived);
