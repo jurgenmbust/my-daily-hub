@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import sys
 import urllib.error
+import tomllib
 
 ROOT = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location("push_job", ROOT / "scripts/push-job.py")
@@ -16,12 +17,55 @@ input_schema = schema["paths"]["/api/job-intake"]["post"]["requestBody"]["conten
 protocols = {"2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"}
 
 
+def platform_home():
+    """Resolve the logged-in OS user's profile even in a stripped desktop environment."""
+    if os.name == "nt":
+        import ctypes
+        buffer = ctypes.create_unicode_buffer(32768)
+        # CSIDL_PROFILE, queried from Windows for the current user; never a guessed username.
+        result = ctypes.windll.shell32.SHGetFolderPathW(None, 0x0028, None, 0, buffer)
+        if result != 0 or not buffer.value:
+            raise OSError("Cannot resolve the current user's profile.")
+        return Path(buffer.value)
+    import pwd
+    return Path(pwd.getpwuid(os.getuid()).pw_dir)
+
+
+def profile_home():
+    try:
+        return Path.home()
+    except RuntimeError:
+        return platform_home()
+
+
+def settings(environ=None, config_path=None):
+    """Some desktop chat launches omit configured MCP env. Use only this exact local server entry.
+
+    Explicit environment values, even empty ones, always take precedence. Never print or persist a key.
+    Missing/changed entries fail closed rather than borrowing another connector's credentials.
+    """
+    env = os.environ if environ is None else environ
+    saved = {}
+    if "HUB_URL" not in env or "HUB_JOB_INTAKE_TOKEN" not in env:
+        try:
+            path = config_path or profile_home() / ".codex/config.toml"
+            with Path(path).open("rb") as stream:
+                entry = tomllib.load(stream).get("mcp_servers", {}).get("my-daily-hub-jobs", {})
+            if isinstance(entry,dict) and isinstance(entry.get("args"),list) and any(isinstance(arg,str) and Path(arg).is_absolute() and Path(arg).resolve() == Path(__file__).resolve() for arg in entry["args"]):
+                values = entry.get("env", {})
+                saved = values if isinstance(values,dict) else {}
+        except (OSError, ValueError, TypeError, RuntimeError, KeyError):
+            pass
+    return (env.get("HUB_URL", saved.get("HUB_URL", "http://192.168.100.29:8080")),
+            env.get("HUB_JOB_INTAKE_TOKEN", saved.get("HUB_JOB_INTAKE_TOKEN", "")))
+
+
 def handle(message):
     method = message.get("method")
     if method == "initialize":
         requested = message.get("params", {}).get("protocolVersion")
         return {"protocolVersion": requested if requested in protocols else "2025-11-25", "capabilities": {"tools": {}},
-            "serverInfo": {"name": "my-daily-hub-job-intake", "version": "1.0.0"}}
+            "serverInfo": {"name": "my-daily-hub-job-intake", "version": "1.1.1"}}
     if method == "ping":
         return {}
     if method == "tools/list":
@@ -32,9 +76,13 @@ def handle(message):
         if params.get("name") != "create_job_application":
             raise ValueError("Unknown tool")
         try:
-            result = bridge.push(None, os.environ.get("HUB_URL", "http://192.168.100.29:8080"),
-                os.environ.get("HUB_JOB_INTAKE_TOKEN", ""), payload=params.get("arguments"))
+            base_url, token = settings()
+            result = bridge.push(None, base_url, token, payload=params.get("arguments"))
             return {"content": [{"type": "text", "text": json.dumps(result)}], "isError": False}
+        except bridge.IntakeError as error:
+            return {"content": [{"type": "text", "text": f"Not saved [{error.code}]. {error} No success was confirmed; keep the same externalId."}], "isError": True}
+        except (TimeoutError, urllib.error.URLError):
+            return {"content": [{"type": "text", "text": "Not saved [CONNECTION]. Cannot reach the configured home server from this connector process. No success was confirmed; keep the same externalId."}], "isError": True}
         except (ValueError, OSError, urllib.error.URLError):
             # Do not echo credentials, payloads or remote responses into model context/logs.
             return {"content": [{"type": "text", "text": "Not saved. Check the configured server/key and validate this JSON in the app. Do not report success or generate a different externalId to bypass a conflict."}], "isError": True}
